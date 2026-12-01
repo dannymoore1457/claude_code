@@ -1,0 +1,1522 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>OLD – Deal Cycle Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,650&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* OLD copy, archived 15 Nov 2026. Layout: search + filters, then a sortable deal list beside the open deal (tabs). A Tasks view groups open tasks by person. Every line cites its email. */
+:root{
+  --bg:#f3f5f4; --panel:#ffffff; --sunk:#e9edeb; --fg:#18201d; --muted:#5b6762; --line:#d6ddd9;
+  --ink:#24427a; --ink-soft:#e3e9f5;
+  --ok:#1d6b4a; --ok-soft:#ddf0e6; --wait:#8a5a00; --wait-soft:#f8ecd2; --you:#24427a; --you-soft:#e3e9f5;
+  --risk:#a33a1f; --risk-soft:#f9e2da; --lost:#6b7470; --lost-soft:#e6e9e7;
+  --display:"Source Serif 4",Georgia,serif; --body:"Public Sans",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121715; --panel:#1a201e; --sunk:#151b19; --fg:#e4ebe7; --muted:#9aa7a1; --line:#2b3431;
+  --ink:#9db6ec; --ink-soft:#1f2b45;
+  --ok:#73cfa0; --ok-soft:#183427; --wait:#e7b75a; --wait-soft:#3a2e14; --you:#9db6ec; --you-soft:#1f2b45;
+  --risk:#f19479; --risk-soft:#3e211a; --lost:#98a29d; --lost-soft:#252c29; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121715; --panel:#1a201e; --sunk:#151b19; --fg:#e4ebe7; --muted:#9aa7a1; --line:#2b3431;
+  --ink:#9db6ec; --ink-soft:#1f2b45;
+  --ok:#73cfa0; --ok-soft:#183427; --wait:#e7b75a; --wait-soft:#3a2e14; --you:#9db6ec; --you-soft:#1f2b45;
+  --risk:#f19479; --risk-soft:#3e211a; --lost:#98a29d; --lost-soft:#252c29; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14px;line-height:1.45;margin:0}
+.wrap{max-width:1320px;margin:0 auto;padding-block:22px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:14px}
+header{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;justify-content:space-between}
+h1{font-family:var(--display);font-weight:650;font-size:1.8rem;margin:0;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:.82rem;margin-top:2px}
+button{font:inherit;cursor:pointer;color:inherit}
+.btn{font-size:.82rem;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:4px;padding:6px 12px;text-decoration:none;display:inline-block}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--panel);font-weight:600}
+:is(.btn,.chip,.row,.cite,a,textarea,input,select,.seg button,.tab):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.msg{font-size:.8rem;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none;background:var(--c)}
+.s-moving{--c:var(--ok);--cs:var(--ok-soft)} .s-waiting_them{--c:var(--wait);--cs:var(--wait-soft)} .s-waiting_danny{--c:var(--you);--cs:var(--you-soft)}
+.s-at_risk,.s-blocked{--c:var(--risk);--cs:var(--risk-soft)} .s-lost{--c:var(--lost);--cs:var(--lost-soft)}
+.pill{font-size:.72rem;font-weight:600;color:var(--c);background:var(--cs);border-radius:3px;padding:1px 7px;white-space:nowrap}
+
+/* toolbar */
+.bar{display:grid;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px}
+.bar .top{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.search{flex:1 1 260px;position:relative}
+.search input{width:100%;font:inherit;font-size:.9rem;padding:8px 10px 8px 32px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--fg)}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.seg button{border:0;background:var(--panel);padding:7px 14px;font-size:.82rem}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--panel);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{font-size:.78rem;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:999px;padding:3px 10px;display:inline-flex;gap:6px;align-items:center}
+.chip[aria-pressed="true"]{border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg);font-weight:600}
+.chip .n{font-family:var(--mono);font-size:.72rem;color:var(--muted);font-weight:400}
+select{font:inherit;font-size:.8rem;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:4px;padding:4px 6px;max-width:100%}
+.sel{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-left:auto}
+.sel label{font-size:.75rem;color:var(--muted);display:flex;gap:5px;align-items:center}
+
+/* deals view: list + detail */
+.split{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:980px){.split{grid-template-columns:1fr}}
+.list{background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.list .lh{display:flex;justify-content:space-between;padding:8px 12px;font-size:.72rem;color:var(--muted);border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.06em}
+.row{all:unset;box-sizing:border-box;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 10px;padding:10px 12px;border-bottom:1px solid var(--line);border-left:3px solid var(--c);cursor:pointer;width:100%}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--sunk)}
+.row[aria-current="true"]{background:var(--ink-soft)}
+.row .th{grid-row:span 2;width:52px;height:40px;border-radius:3px;object-fit:cover;background:var(--sunk);display:block}
+.row .ad{font-weight:600;font-size:.86rem;line-height:1.3;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .pc{font-family:var(--mono);font-size:.68rem;color:var(--muted);font-weight:400}
+.row .age{font-family:var(--mono);font-size:.68rem;color:var(--muted);text-align:right;white-space:nowrap}
+.row .meta{font-size:.74rem;color:var(--muted);grid-column:2/4;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.row .nx{grid-column:2/4;font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .nx b{font-weight:600}
+.row.closed{opacity:.65}
+.none{padding:22px;text-align:center;color:var(--muted);font-size:.82rem}
+
+.deal{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px 20px;display:grid;gap:14px;min-width:0}
+@media (min-width:981px){.deal{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+.dh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}
+.dh h2{font-family:var(--display);font-weight:650;font-size:1.45rem;margin:2px 0 0;line-height:1.2}
+.dh .co{font-size:.8rem;color:var(--muted)}
+.dh .pic{width:150px;aspect-ratio:3/2;object-fit:cover;border-radius:4px;background:var(--sunk);display:block}
+@media (max-width:560px){.dh{grid-template-columns:1fr}.dh .pic{width:100%;max-height:200px}}
+/* photo strip: front, satellite, title plan, from this page's asset store */
+.strip{display:flex;flex-wrap:wrap;gap:8px}
+.strip .shot{width:110px}
+.coline{font-size:.95rem;margin-top:4px}
+.coline b{font-weight:700}
+.coline.unset b{color:var(--risk)}
+.addph{font-size:.74rem;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.addph .up{all:unset;cursor:pointer;color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.ask{border:2px solid var(--you);background:var(--you-soft);border-radius:6px;padding:10px 12px;display:grid;gap:6px}
+.ask .k{font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--you);font-weight:700}
+.ask ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:.93rem}
+.ask.none{border-width:1px;border-color:var(--line);background:var(--sunk)}
+.ask.none .k{color:var(--muted)}
+.shot{display:grid;gap:3px;min-width:0}
+.shot a,.shot .ph{display:block;aspect-ratio:4/3;border-radius:4px;overflow:hidden;background:var(--sunk);border:1px solid var(--line)}
+.shot img{width:100%;height:100%;object-fit:cover;display:block}
+.shot .ph{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.72rem;text-align:center;padding:6px;border-style:dashed}
+.shot .cap{font-size:.7rem;color:var(--muted);display:flex;gap:4px;align-items:baseline;flex-wrap:wrap}
+.shot .cap b{font-weight:600;color:var(--fg)}
+.shot .up{all:unset;cursor:pointer;color:var(--ink);font-size:.7rem;text-decoration:underline;text-underline-offset:2px}
+.strip .msg{grid-column:1/-1}
+.track{display:flex;gap:3px;margin-top:8px}
+.track span{flex:1;height:5px;border-radius:2px;background:var(--line)}
+.track span.past{background:var(--muted)} .track span.now{background:var(--c)}
+.tracklbl{font-size:.68rem;color:var(--muted);font-family:var(--mono);margin-top:3px}
+.now-box{border-left:3px solid var(--c);background:var(--cs);padding:10px 12px;border-radius:0 4px 4px 0;font-size:.93rem}
+.now-box .k{font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;color:var(--c);font-weight:600;display:block;margin-bottom:2px}
+.resume{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.8rem;margin-top:8px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{all:unset;cursor:pointer;padding:7px 12px;font-size:.82rem;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--fg);font-weight:600}
+.tab .n{font-family:var(--mono);font-size:.7rem;margin-left:4px}
+.pane{display:grid;gap:16px}
+h3{margin:0 0 6px;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;display:flex;gap:8px;align-items:baseline}
+h3 .n{font-family:var(--mono);letter-spacing:0}
+.facts{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:0}
+.facts dt{color:var(--muted);font-size:.8rem} .facts dd{margin:0;font-size:.86rem}
+@media (max-width:480px){.facts{grid-template-columns:1fr;gap:1px}.facts dd{margin-bottom:6px}}
+details.prev summary{cursor:pointer;font-size:.78rem;color:var(--ink)}
+details.prev .facts{margin-top:8px}
+ul.items{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+ul.items li{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:.86rem;align-items:baseline}
+ul.items li.nw{grid-template-columns:1fr}
+ul.items .when{font-family:var(--mono);font-size:.7rem;color:var(--muted);white-space:nowrap;min-width:5.6em}
+ul.items .who{font-size:.74rem;color:var(--muted)}
+ul.items.box li{background:var(--sunk);border-radius:4px;padding:7px 9px}
+.timeline li{border-left:2px solid var(--line);padding-left:10px}
+.timeline li.act{border-left-color:var(--ink)}
+.cite{all:unset;cursor:pointer;font-family:var(--mono);font-size:.66rem;color:var(--ink);background:var(--ink-soft);border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.cite:hover{text-decoration:underline}
+.srcs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.srcs li{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:.8rem;padding:6px;border-radius:4px}
+.srcs .i{font-family:var(--mono);font-size:.7rem;color:var(--ink);grid-row:span 3}
+.srcs .t{font-weight:500;word-break:break-word} .srcs .m{color:var(--muted)} .srcs a{color:var(--ink)}
+.people{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;font-size:.84rem;margin:0}
+.people dt{color:var(--muted)} .people dd{margin:0}
+.people button{all:unset;cursor:pointer;color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.note textarea{width:100%;min-height:4.5em;font:inherit;font-size:.85rem;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:7px 9px;resize:vertical}
+.note .r{display:flex;gap:8px;align-items:center;margin-top:6px}
+.empty{padding:28px;text-align:center;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:6px}
+
+/* tasks view */
+.tasks{display:grid;gap:14px}
+.pgroup{background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.pgroup .gh{display:flex;gap:10px;align-items:baseline;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.pgroup .gh b{font-family:var(--display);font-weight:650;font-size:1.05rem}
+.pgroup .gh .f{font-size:.76rem;color:var(--muted)}
+.pgroup .gh .n{margin-left:auto;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.task{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:9px 14px;border-bottom:1px solid var(--line);font-size:.86rem}
+.task:last-child{border-bottom:0}
+.task .tm{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;font-size:.74rem;color:var(--muted);align-items:center}
+.task .tm button{all:unset;cursor:pointer;color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.task .due{font-family:var(--mono);font-size:.7rem;color:var(--muted);white-space:nowrap}
+.task .due.late{color:var(--risk);font-weight:600}
+.kind{font-size:.66rem;text-transform:uppercase;letter-spacing:.06em;border-radius:3px;padding:0 5px;border:1px solid var(--line)}
+
+/* citation popover */
+#pop{position:fixed;z-index:20;max-width:340px;width:calc(100vw - 32px);background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:12px;font-size:.8rem;display:none}
+#pop.on{display:grid;gap:4px}
+#pop .t{font-weight:600} #pop .m{color:var(--muted)} #pop a{color:var(--ink);font-weight:600}
+
+/* v3 additions */
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (min-width:981px){.deal{top:calc(env(safe-area-inset-top,0px) + 12px)}}
+.seg{flex-wrap:wrap}
+.seg .n{font-family:var(--mono);font-size:.7rem;margin-left:4px;opacity:.75}
+.s-held{--c:var(--lost);--cs:var(--lost-soft)}
+.l-funded{--c:var(--ok);--cs:var(--ok-soft)} .l-at_risk{--c:var(--wait);--cs:var(--wait-soft)} .l-not_funded{--c:var(--risk);--cs:var(--risk-soft)} .l-unknown{--c:var(--lost);--cs:var(--lost-soft)}
+.fund{border:1px solid var(--c);background:var(--cs);border-radius:6px;padding:12px 14px;display:grid;gap:6px}
+.fund .fh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.fund .fh b{font-family:var(--display);font-weight:650;font-size:1.05rem;color:var(--c)}
+.fund .light{width:14px;height:14px;border-radius:50%;background:var(--c);flex:none}
+.fund .dl{margin-left:auto;font-family:var(--mono);font-size:.78rem}
+.fund dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin:0;font-size:.84rem}
+.fund dt{color:var(--muted)} .fund dd{margin:0}
+.unv{border:1px dashed var(--wait);border-radius:6px;padding:10px 12px;background:var(--wait-soft)}
+.unv h3{color:var(--wait)}
+.priv{border:1px solid var(--ink);border-radius:6px;padding:8px 12px;background:var(--ink-soft)}
+.priv summary{cursor:pointer;font-size:.8rem;font-weight:600;color:var(--ink)}
+.master{font-size:.76rem;color:var(--muted);margin-bottom:6px}
+.master a{color:var(--ink)}
+.tbl{overflow-x:auto}
+.tbl table{border-collapse:collapse;width:100%;font-size:.82rem;min-width:420px}
+.tbl th{text-align:left;font-weight:600;color:var(--muted);font-size:.72rem;padding:4px 8px;border-bottom:1px solid var(--line)}
+.tbl td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.check{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:.86rem}
+.check li::before{content:"○";display:inline-block;width:1.4em;color:var(--muted)}
+.check li.done::before{content:"✓";color:var(--ok);font-weight:700}
+.legs{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.leg{border:1px solid var(--line);border-radius:4px;padding:8px 10px;font-size:.84rem}
+.leg b{display:block;font-size:.72rem;color:var(--muted);text-transform:none;font-weight:600}
+.flags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.flag{font-size:.7rem;font-weight:600;border-radius:3px;padding:1px 7px;background:var(--risk-soft);color:var(--risk)}
+.board{display:grid;gap:14px}
+.of-tbl{width:100%;border-collapse:collapse;font-size:.84rem}
+.of-tbl th{text-align:left;font-weight:600;font-size:.74rem;color:var(--muted,#666);padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.of-tbl td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.of-tbl td.n{color:var(--muted,#666);width:2.5em}
+.of-wrap{overflow-x:auto}
+.of-seg{display:flex;gap:6px;margin:0 0 10px}
+.of-seg button{font:inherit;font-size:.8rem;padding:4px 10px;border:1px solid var(--line);border-radius:14px;background:var(--panel);cursor:pointer}
+.of-seg button[aria-pressed=true]{border-color:var(--ink);font-weight:600}
+.of-dec{font-weight:600}
+.of-th{display:block;width:64px;height:48px;object-fit:cover;border-radius:4px;background:var(--line)}
+.of-noimg{font-size:.65rem;color:var(--muted,#666);display:flex;align-items:center;justify-content:center;text-align:center}
+.of-row{cursor:pointer}.of-row:hover td,.of-row.on td{background:var(--ink-soft)}
+.of-open{margin:0 0 14px}.of-bar{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px}
+.of-bar button{font:inherit;font-size:.8rem;padding:4px 10px;border:1px solid var(--line);border-radius:14px;background:var(--panel);cursor:pointer}
+.of-ask{min-width:190px}.of-ask textarea{width:100%;font:inherit;font-size:.8rem;box-sizing:border-box}.of-ask button{font:inherit;font-size:.78rem;margin-top:3px;padding:3px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer}
+.of-nav{display:flex;gap:8px;align-items:center}.of-nav button:disabled{opacity:.4;cursor:default}.of-h{margin:4px 0 10px;font-size:1.15rem}
+.of-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}@media (max-width:980px){.of-split{grid-template-columns:1fr}}
+.hg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;margin:0 0 4px}.hg-t{border:1px solid var(--line,#ddd);border-radius:8px;padding:6px 8px;background:var(--card,#fff)}.hg-k{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:#777;margin-bottom:2px}.hg-v{font-size:13px;line-height:1.3;word-break:break-word}.hg-t.grn{border-left:4px solid #2e8b4a}.hg-t.amb{border-left:4px solid #c77d00}.hg-t.red{border-left:4px solid #b3261e}.hg-t.gry{border-left:4px solid #aaa}
+.where{margin-top:3px;font-size:12.5px;line-height:1.35}.where.big{font-size:15px;margin:2px 0 10px}.mv{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;margin-right:4px;white-space:nowrap}.mv-n{background:#eceef1;color:#555}.mv-y{background:#1f3a68;color:#fff}.mv-w{background:#fff1d6;color:#8a5a00}.mv-x{background:#f4f4f4;color:#888}
+.ten{display:inline-block;font-size:11px;font-weight:600;padding:1px 6px;border-radius:9px;vertical-align:middle;white-space:nowrap}.ten-g{background:#dff3e4;color:#1d6b35}.ten-a{background:#fff1d6;color:#8a5a00}.ten-r{background:#fde0de;color:#a32018}.ten-x{background:#eceef1;color:#666}
+.pa{margin:8px 0;border:1px solid var(--line,#ddd);border-radius:8px;padding:8px 10px}
+.pa h3{margin:0 0 6px;font-size:.9rem}
+.pa-r{padding:6px 8px;margin:4px 0;border-left:4px solid #999;background:color-mix(in srgb,#999 8%,transparent);font-size:13px}
+.pa-r.red{border-color:#c62828;background:color-mix(in srgb,#c62828 10%,transparent)}
+.pa-r.green{border-color:#2e7d32;background:color-mix(in srgb,#2e7d32 10%,transparent)}
+.pa-r.done{border-color:#555}
+.pa-r b{display:block}
+.pa-q{font-style:italic;margin-top:3px}
+.pat{display:inline-block;font-size:11px;padding:1px 6px;border-radius:9px;margin-left:4px;color:#fff}
+.pat.red{background:#c62828}.pat.green{background:#2e7d32}.pat.grey{background:#777}
+.of-dim{margin-top:4px;padding:3px 6px;border-left:3px solid #c77d00;background:color-mix(in srgb,#c77d00 10%,transparent);font-size:12px}
+.of-chatcol .dchat{position:sticky;top:8px}.of-chatcol .clog{max-height:60vh;min-height:240px}
+.of-tbl td.late{color:#b42318;font-weight:600}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.card>.gh{display:flex;gap:10px;align-items:baseline;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.card>.gh b{font-family:var(--display);font-weight:650;font-size:1.05rem}
+.card>.gh .f{font-size:.76rem;color:var(--muted)}
+.card>.gh .n{margin-left:auto;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:9px 14px;border-bottom:1px solid var(--line);font-size:.86rem}
+.ln:last-child{border-bottom:0}
+.ln .tm{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;font-size:.74rem;color:var(--muted);align-items:center}
+.ln button.lk{all:unset;cursor:pointer;color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.ln .r{font-family:var(--mono);font-size:.72rem;color:var(--muted);white-space:nowrap;text-align:right}
+.ln .r.late{color:var(--risk);font-weight:600}
+.vals{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:3px;grid-column:1/-1}
+.vals li{font-size:.82rem;background:var(--sunk);border-radius:3px;padding:4px 8px}
+.vals li.newest{box-shadow:inset 3px 0 0 var(--ink)}
+.dnc{font-size:.68rem;font-weight:600;color:var(--risk);background:var(--risk-soft);border-radius:3px;padding:0 6px}
+.about{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 14px}
+.about summary{cursor:pointer;font-size:.84rem;font-weight:600}
+.about .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:12px}
+.stg{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:s}
+.stg li{display:grid;grid-template-columns:2em 1fr;gap:1px 6px;font-size:.82rem}
+.stg li::before{counter-increment:s;content:counter(s);font-family:var(--mono);color:var(--muted);grid-row:span 3}
+.stg .ev,.stg .sk{color:var(--muted)}
+.rul{margin:0;padding-left:1.2em;display:grid;gap:6px;font-size:.82rem}
+.foot{font-size:.76rem;color:var(--muted)}
+/* planning & works summaries from the masters (8 Nov) */
+.msum .mrow{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:.8rem;margin:0 0 6px}
+.msum .mrow a{color:var(--ink);font-weight:600}
+.msum .mbox{background:var(--sunk);border-radius:4px;padding:8px 10px}
+.msum .mbox+.mbox{margin-top:8px}
+/* v4: edit from the page (8 Nov) */
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.acts .btn{font-size:.78rem;padding:5px 10px}
+.reqn{font-size:.78rem;border:1px solid var(--ink);color:var(--ink);background:var(--ink-soft);border-radius:999px;padding:3px 10px;font-weight:600}
+.nextln{font-size:.84rem;margin-top:6px}
+.nextln b{font-weight:600}
+#dlg{position:fixed;inset:0;z-index:30;background:rgba(10,16,14,.45);display:none;align-items:flex-start;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px 16px;overflow:auto}
+#dlg.on{display:flex}
+#dlg .box{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:8px;width:min(680px,100%);padding:16px 18px;display:grid;gap:14px;box-shadow:0 16px 40px rgba(0,0,0,.25)}
+#dlg .bh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+#dlg .bh b{font-family:var(--display);font-weight:650;font-size:1.15rem}
+#dlg .bh .x{all:unset;cursor:pointer;color:var(--muted);font-size:1.3rem;line-height:1;padding:2px 6px}
+#dlg fieldset{border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin:0;display:grid;gap:8px;min-width:0}
+#dlg legend{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;padding:0 4px}
+#dlg label.f{display:grid;gap:3px;font-size:.78rem;color:var(--muted)}
+#dlg input[type=text],#dlg input[type=date],#dlg input[type=email],#dlg textarea,#dlg select{font:inherit;font-size:.86rem;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:6px 8px;width:100%}
+#dlg textarea{min-height:4em;resize:vertical}
+#dlg .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+#dlg .ck{display:flex;gap:8px;align-items:baseline;font-size:.84rem}
+#dlg .ck input{flex:none}
+#dlg .foot2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#dlg .warn{border:1px solid var(--wait);background:var(--wait-soft);border-radius:6px;padding:8px 10px;font-size:.82rem}
+#dlg .err{border:1px solid var(--risk);background:var(--risk-soft);color:var(--fg);border-radius:6px;padding:8px 10px;font-size:.82rem}
+#dlg .ans{background:var(--sunk);border-radius:6px;padding:10px 12px;font-size:.88rem;white-space:pre-wrap;min-height:2.4em}
+#dlg ul.props{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#dlg ul.props li{background:var(--sunk);border-radius:4px;padding:8px 10px;font-size:.84rem;display:grid;gap:6px}
+#dlg ul.props .why{color:var(--muted);font-size:.78rem}
+.edits li .chg{font-family:var(--mono);font-size:.74rem}
+.reqs li{background:var(--ink-soft)!important}
+/* v5: conflict resolution and per-deal chat (9 Nov) */
+.cfopts{grid-column:1/-1;display:grid;gap:4px;margin-top:4px}
+.cfo{display:flex;gap:8px;align-items:baseline;font-size:.84rem;background:var(--sunk);border-radius:4px;padding:6px 8px;cursor:pointer}
+.cfo.sug{box-shadow:inset 3px 0 0 var(--ok)}
+.cfo input[type=radio]{flex:none}
+.cfother{font:inherit;font-size:.84rem;border:1px solid var(--line);border-radius:4px;padding:3px 6px;background:var(--bg);color:var(--fg);min-width:min(260px,100%)}
+.cfwhy{grid-column:1/-1;font-size:.78rem;color:var(--muted)}
+.cfapply{grid-column:1/-1}
+.cfapply:empty{display:none}
+.cfapply label.f{display:grid;gap:3px;font-size:.78rem;color:var(--muted);max-width:420px}
+.cfapply input,.cfapply select{font:inherit;font-size:.84rem;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:5px 7px}
+.cf .foot2{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.walk{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border:1px solid var(--ink);background:var(--ink-soft);border-radius:6px;padding:8px 12px;font-size:.84rem}
+.walk b{font-family:var(--mono);font-size:.78rem;color:var(--ink)}
+.walk .sp{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.walk.pnav{position:sticky;top:0;z-index:4;padding:6px 10px}
+.walknext{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.btn.walkgo{border-color:var(--ink);color:var(--ink);font-weight:600}
+body.walking .split{grid-template-columns:1fr}
+body.walking .list{display:none}
+body.walking .deal{max-width:920px;width:100%;margin:0 auto;position:static;max-height:none;overflow:visible}
+body.walking .dchat .clog{max-height:none;min-height:260px}
+body.walking .dchat #ch-in{min-height:5em;font-size:.95rem}
+body.walking .walk{position:sticky;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:5}
+.dchat{border:1px solid var(--line);border-radius:6px;padding:10px 12px;display:grid;gap:8px;background:var(--bg)}
+.dch{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.lnk{all:unset;cursor:pointer;font-size:.76rem;color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.clog{display:flex;flex-direction:column;gap:6px;max-height:320px;overflow-y:auto}
+.cb{max-width:88%;border-radius:8px;padding:6px 9px;font-size:.86rem;border:1px solid var(--line);background:var(--panel);overflow-wrap:anywhere}
+.cb.me{align-self:flex-end;background:var(--ink-soft);border-color:transparent}
+.cb.bot{align-self:flex-start}
+.cbm{font-size:.7rem;color:var(--muted)}
+.cbt{white-space:pre-wrap}
+.cb ul.props{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:5px}
+.cb ul.props li{background:var(--sunk);border-radius:4px;padding:6px 8px;display:grid;gap:4px;font-size:.82rem}
+.cb .why{color:var(--muted);font-size:.76rem}
+.cb .warn{border:1px solid var(--wait);background:var(--wait-soft);border-radius:4px;padding:4px 6px;font-size:.78rem}
+.cb .foot2{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cb .btn{font-size:.76rem;padding:3px 9px}
+.cin{display:flex;gap:8px;align-items:flex-end}
+.dchat.drop{outline:2px dashed var(--ink);outline-offset:-4px}.chfiles{display:flex;flex-wrap:wrap;gap:4px}.chfiles:empty{display:none}
+.fchip{display:inline-flex;align-items:center;gap:4px;font-size:.75rem;padding:2px 8px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);text-decoration:none}.fchip button{all:unset;cursor:pointer;padding:0 2px}
+.cfl{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.cimg{max-width:160px;max-height:120px;border-radius:4px;display:block}
+.cin textarea{flex:1;min-width:0;font:inherit;font-size:.86rem;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:7px 9px;resize:vertical}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Deal Cycle Tracker</h1>
+      <div class="sub" id="sub">Every deal, with each line linked to the email it came from.</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span class="reqn" id="reqn" hidden></span>
+      <span class="msg" id="expmsg" role="status"></span>
+      <button class="btn" id="exp" type="button">Export database (JSON)</button>
+    </div>
+  </header>
+
+  <div class="bar">
+    <div class="top">
+      <div class="search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search address, postcode, alias, person, lender, solicitor…" aria-label="Search deals and tasks" autocomplete="off">
+      </div>
+      <div class="seg" role="group" aria-label="View" id="seg"></div>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <main id="view"></main>
+
+  <details class="about" id="about"><summary>Stages, rules and imports</summary><div id="aboutbody"></div></details>
+</div>
+<div id="pop" role="dialog" aria-label="Source"></div>
+<div id="dlg" role="dialog" aria-modal="true" aria-label="Deal action"><div class="box" id="dlgbox"></div></div>
+
+<script>
+/* Deal Cycle Tracker, schema v3 (6 Nov 2026).
+   Shared collections: properties, deals, items, sources, people, stages, rules, claims, conflicts, imports, notes.
+   Private (Danny only): data/users/<Danny's id>/private/deals — offer ceilings, reserves, costs, break-even.
+   No amounts on shared collections. Every item cites source_ids.
+   Photos (9 Nov 2026): properties/<id>.photos = {front, satellite, title_plan}, each {asset_id, caption, at, source_ids}.
+   asset_id is an id from this page's own asset store (Artifact assets), displayed at /_blob/<asset_id>. No outside image links.
+   The Self-sent deals and Nightly deal sweep routines upload the three images for every property they add and write this field. */
+const FALLBACK_STAGES=[
+ {id:"lead",n:1,name:"Lead"},{id:"appraisal",n:2,name:"Appraisal"},{id:"offer",n:3,name:"Offer out"},{id:"negotiating",n:4,name:"Negotiating"},
+ {id:"agreed",n:5,name:"Agreed"},{id:"legals",n:6,name:"Legals"},{id:"ready",n:7,name:"Ready to exchange"},{id:"exchanged",n:8,name:"Exchanged"},
+ {id:"finance",n:9,name:"Finance"},{id:"completed",n:10,name:"Completed"},{id:"works",n:11,name:"Planning & works"},{id:"exit",n:12,name:"Let / sold"}];
+let STAGES=FALLBACK_STAGES,STAGE_IX={};
+const STATUS={waiting_danny:"Your call",at_risk:"At risk",blocked:"Blocked",moving:"Moving",waiting_them:"Waiting on them",held:"Held",lost:"Lost"};
+const PRIO={waiting_danny:0,at_risk:1,blocked:2,moving:3,waiting_them:4,held:8,lost:9};
+const LIGHT={funded:"Funded",at_risk:"At risk",not_funded:"Not funded",unknown:"Not known"};
+const LIGHT_ORDER={not_funded:0,at_risk:1,unknown:2,funded:3};
+const TEAM=["claude","admin","office","accounts"];
+const VIEWS=[["offers","Offer submitted"],["deals","Deals"],["comeback","Come back to"],["needs","Needs you"],["completions","Completions"],["tasks","Tasks by person"],["conflicts","Open conflicts"]];
+/* deal card sections: item kinds per tab, and the master page that owns them */
+const SECTIONS={
+  sale:{name:"Sale",kinds:["sale","money_confirmed"],master:"sale_money"},
+  finance:{name:"Finance",kinds:["loan","funded"],master:"loans"},
+  works:{name:"Works & planning",kinds:["works","bc_cert","planning","invoice_state"],master:"works"},
+  auction:{name:"Auction",kinds:["auction_entry","offer","checklist"],master:"offers"}};
+const SECTION_MASTERS={sale:["sale_money","accounting"],finance:["loans"],works:["works","planning","accounting"],auction:["offers"]};
+
+const S={deals:{},items:{},sources:{},properties:{},people:{},stages:{},rules:{},claims:{},conflicts:{},imports:{},notes:{},requests:{},priv:{},offers:{},offPriv:{},offShow:"live",offOpen:null,
+  canEdit:false,isOwner:false,uid:null,sample:null,mcp:null,assets:null,
+  open:null,db:null,user:null,loaded:false,view:"deals",q:"",show:"active",company:"",stage:"",sort:"prio",tab:"summary",person:"",names:{}};
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=iso=>{if(!iso)return"";const d=new Date(iso);if(isNaN(d))return String(iso);return d.toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"Europe/London"})+" "+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"})};
+const fmtD=iso=>{if(!iso)return"";const d=new Date(iso);return isNaN(d)?String(iso):d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"Europe/London"})};
+const days=iso=>{const d=new Date(iso);return isNaN(d)?null:Math.max(0,Math.floor((Date.now()-d)/864e5))};
+const daysTo=iso=>{if(!iso)return null;const d=new Date(String(iso).slice(0,10)+"T00:00:00Z");if(isNaN(d))return null;const t=new Date(today()+"T00:00:00Z");return Math.round((d-t)/864e5)};
+const ago=n=>n==null?"":n===0?"today":n===1?"1 day":n+" days";
+const today=()=>new Date().toLocaleDateString("en-CA",{timeZone:"Europe/London"});
+const arr=v=>Array.isArray(v)?v:v==null||v===""?[]:[v];
+
+function setStages(){const list=Object.values(S.stages).filter(s=>s&&s.name);
+  STAGES=(list.length?list:FALLBACK_STAGES).slice().sort((a,b)=>(a.n??99)-(b.n??99));
+  STAGE_IX=Object.fromEntries(STAGES.map((s,i)=>[s.id,i]))}
+setStages();
+const stageName=id=>STAGES[STAGE_IX[id]]?.name||id||"";
+
+/* ---------- property / deal helpers ---------- */
+const prop=d=>S.properties[d?.property_id]||{};
+const addr=d=>prop(d).address||d.address||d.id;
+const pcode=d=>prop(d).postcode||d.postcode||"";
+const company=d=>prop(d).company||d.company||"";
+/* photos: three slots per property, stored as asset ids in this page's asset store */
+const SHOTS=[["front","Front"],["satellite","Satellite"],["title_plan","Title plan"]];
+const shotUrl=s=>s?.asset_id?"/_blob/"+encodeURIComponent(s.asset_id):"";
+const frontUrl=d=>shotUrl(prop(d).photos?.front)||d.photo?.url||"";
+const dealItems=id=>Object.values(S.items).filter(i=>i.deal_id===id);
+const openTasks=id=>dealItems(id).filter(i=>(i.kind==="todo"||i.kind==="outstanding")&&!i.done);
+const needsItems=id=>dealItems(id).filter(i=>i.kind==="needs_you"&&!i.done);
+const dealConflicts=id=>Object.values(S.conflicts).filter(c=>c.deal_id===id&&c.status!=="settled");
+const dealRequests=id=>Object.values(S.requests).filter(r=>r.deal_id===id).sort((a,b)=>String(b.at||"").localeCompare(String(a.at||"")));
+const dealUnverified=id=>Object.values(S.claims).filter(c=>c.deal_id===id&&c.verified!=="yes");
+const isHeld=d=>d.status==="held"||(prop(d).held&&!openTasks(d.id).length&&d.status!=="lost"&&["completed","exit","works"].includes(d.stage)&&d.status!=="moving");
+const isClosed=d=>d.status==="lost"||["completed","exit"].includes(d.stage);
+const isActive=d=>!isClosed(d)&&!isHeld(d);
+const needsYou=d=>!isHeld(d)&&d.status!=="lost"&&(d.status==="waiting_danny"||d.status==="at_risk"||d.status==="blocked"
+  ||openTasks(d.id).some(i=>keyFor(i.owner)==="you")||needsItems(d.id).length>0||dealConflicts(d.id).length>0);
+function lastAt(d){let m="";dealItems(d.id).forEach(i=>{if((i.kind==="activity"||i.kind==="action")&&i.at&&i.at>m)m=i.at});return m||d.updated_at||""}
+function nextStep(d){const ns=d.next_step;if(ns&&ns.text&&!ns.done)return{lbl:ns.owner||"Next",text:ns.text+(ns.due?" (due "+fmtD(ns.due)+")":"")};
+  const n=needsItems(d.id)[0];if(n)return{lbl:"You",text:n.text};
+  const t=openTasks(d.id);const mine=t.find(i=>keyFor(i.owner)==="you");if(mine)return{lbl:"You",text:mine.text};
+  const o=t.find(i=>i.kind==="outstanding");if(o)return{lbl:"Waiting on "+(DIR[keyFor(o.owner)]?.name||o.owner||"them"),text:o.text};
+  const any=t[0];return any?{lbl:any.owner||"Next",text:any.text}:null}
+function hay(d){const p=prop(d);const parts=[addr(d),pcode(d),company(d),...arr(p.aliases),p.nominee,p.manager,p.let_status,d.headline,stageName(d.stage),STATUS[d.status],
+  ...arr(d.origin_projects),...Object.entries(d.people||{}).flat(),...arr(d.legs).map(l=>[l.role,l.counterparty,l.buyer,l.seller,l.note].join(" ")),
+  ...dealItems(d.id).map(i=>[i.label,i.text,i.value,i.owner,i.house,i.lot,...arr(i.lines).map(l=>l.text)].join(" "))];
+  return parts.filter(Boolean).join(" ").toLowerCase()}
+const match=(text,q)=>!q||q.toLowerCase().split(/\s+/).filter(Boolean).every(w=>text.includes(w));
+
+/* completion & funding light */
+function completion(d){const c=d.completion||{};const f=d.funding||{};const date=c.date||null;const left=daysTo(date);
+  let state=f.state||"unknown";
+  if(state!=="funded"&&left!=null&&left<=14&&!f.loan_offer)state="not_funded";
+  /* back-to-back resale with an exchanged buyer: amber, never red (Danny, 8 Nov 2026) */
+  if(state==="not_funded"&&arr(d.legs).some(l=>l.role==="sell"&&l.stage==="exchanged"))state="at_risk";
+  return{date,left,state,source:f.source||"",extras:f.extras_unpaid||"",note:f.note||"",loan_offer:!!f.loan_offer,
+    cite_ids:[...arr(c.source_ids),...arr(f.source_ids)]}}
+const inCompletions=d=>!isClosed(d)&&d.status!=="lost"&&(["exchanged","finance"].includes(d.stage)||(d.completion?.date&&STAGE_IX[d.stage]<STAGE_IX.completed));
+
+/* masters, from the rules collection */
+function masters(){const r=S.rules.masters;return(r&&Array.isArray(r.masters))?r.masters:[]}
+function masterLink(key){const m=masters().find(x=>x.key===key);if(!m)return"";
+  return m.url?`<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.page)}</a>`:`${esc(m.page)} <span class="msg">(link added in step B)</span>`}
+
+/* ---------- people ---------- */
+let DIR={},FIRST={},FIRM={},EMAIL={};
+/* flags from every people row with the same name are merged, never overwritten: one flagged row flags the person */
+function addPerson(n,firm,role,extra){n=String(n||"").trim();if(!n)return null;const key=n.toLowerCase();
+  if(!DIR[key])DIR[key]={key,name:n,firm:firm||"",roles:new Set(),order:2};
+  if(role)DIR[key].roles.add(role);if(firm&&!DIR[key].firm)DIR[key].firm=firm;
+  if(extra){const o=DIR[key];o.do_not_chase=!!(o.do_not_chase||extra.do_not_chase);o.never_email=!!(o.never_email||extra.never_email);
+    o.go_via=extra.go_via||o.go_via||"";o.dnc_reason=extra.dnc_reason||o.dnc_reason||"";
+    String(extra.email||"").split(/[,;\s]+/).map(s=>s.trim().toLowerCase()).filter(s=>/@/.test(s)).forEach(a=>{(o.emails=o.emails||new Set()).add(a);EMAIL[a]=key})}
+  if(firm){const fk=firm.toLowerCase();FIRM[fk]=FIRM[fk]||new Set();FIRM[fk].add(key)}
+  const f=key.split(" ")[0];FIRST[f]=FIRST[f]&&FIRST[f]!==key?"*":key;return key}
+function buildDir(){
+  DIR={you:{key:"you",name:"You",firm:"",order:0},team:{key:"team",name:"Claude & office",firm:"Chases, admin, accounts",order:1}};FIRST={};FIRM={};EMAIL={};
+  Object.values(S.people).forEach(p=>addPerson(p.name,p.firm,p.role,{do_not_chase:!!p.do_not_chase,never_email:!!p.never_email,dnc_reason:p.do_not_chase_reason||p.reason||"",go_via:p.go_via||"",email:p.email||""}));
+  Object.values(S.deals).forEach(d=>Object.entries(d.people||{}).forEach(([role,v])=>{
+    const clean=String(v).replace(/\(.*?\)/g,"").trim();const [names,...rest]=clean.split(",");const firm=rest.join(",").trim();
+    names.split(/\s+and\s+|\s*\/\s*/).forEach(n=>addPerson(n,firm,role))}));
+}
+/* one label for a flagged person: "Never email", "Go via Joseph Kay" or "Do not chase" */
+const flagLbl=p=>!p?"":p.never_email?"Never email":p.go_via?"Go via "+p.go_via:p.do_not_chase?"Do not chase":"";
+function keyFor(raw){
+  let n=String(raw||"").trim();if(!n)return null;let firm="";const m=n.match(/^(.*?)\s*\((.*)\)$/);if(m){n=m[1].trim();firm=m[2]}
+  const k=n.toLowerCase();if(k==="danny"||k==="you")return"you";if(TEAM.includes(k))return"team";
+  if(DIR[k])return k;const f=FIRST[k.split(" ")[0]];if(f&&f!=="*")return f;
+  if(!DIR[k])DIR[k]={key:k,name:n,firm,roles:new Set(),order:3};return k}
+function itemPeople(i){
+  const out=new Set();String(i.owner||"").split(/\s*\/\s*/).forEach(p=>{const f=FIRM[p.trim().toLowerCase()];if(f){f.forEach(k=>out.add(k));return}const k=keyFor(p);if(k)out.add(k)});
+  Object.entries(FIRST).forEach(([f,k])=>{if(k!=="*"&&f.length>2&&new RegExp("\\b"+f.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i").test(i.text||""))out.add(k)});
+  return [...out]}
+
+/* ---------- sources ---------- */
+function src(id){const s=S.sources[id];if(!s)return null;const k=s.kind||"email";
+  const title=s.title||s.subject||(k==="spreadsheet"?[s.sheet||s.file,s.tab,s.row?"row "+s.row:""].filter(Boolean).join(", "):"")
+    ||(k==="page_db"?[s.page,s.collection,s.doc_id].filter(Boolean).join(" / "):"")
+    ||(k==="project_export"?[s.project,s.file,s.line?"line "+s.line:""].filter(Boolean).join(", "):"")
+    ||(k==="register"?"Property register"+(s.line?", line "+s.line:""):"")
+    ||(k==="tracker_edit"?"Tracker edit: "+(s.field||""):"")||(k==="outlook_draft"?"Outlook draft: "+(s.subject||""):"")||id;
+  const link={email:"Open in Outlook",spreadsheet:"Open sheet",page_db:"Open page",project_export:"Open export",register:"Open register",danny:"Open",outlook_draft:"Open draft"}[k]||"Open";
+  const kindLbl={email:"email",spreadsheet:"sheet",page_db:"page data",project_export:"project export (lead only)",register:"register",danny:"your decision",
+    tracker_edit:s.decision==="danny"?"your decision (tracker edit)":"tracker edit",outlook_draft:"Outlook draft"}[k]||k;
+  const gist=s.gist||(k==="tracker_edit"?`${show(s.old_value)} → ${show(s.new_value)}`:"");
+  return{id,kind:k,kindLbl,title,sender:s.sender||"",uid:s.user_id||"",at:s.at||s.date||"",gist,url:s.url||s.web_link||s.webLink||"",link}}
+function show(v){if(v==null||v==="")return"(blank)";if(typeof v==="object")return Object.entries(v).filter(([,x])=>x!=null&&x!=="").map(([k,x])=>k+": "+x).join(", ")||"(blank)";
+  const s=String(v);return STAGE_IX[s]!=null?stageName(s):STATUS[s]||(/^\d{4}-\d\d-\d\d$/.test(s)?fmtD(s):s)}
+function srcLink(s){return s?.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.link)}</a>`:""}
+function citer(){const order=[];const num=id=>{if(!order.includes(id))order.push(id);return order.indexOf(id)+1};
+  return{order,cites:ids=>arr(ids).map(id=>`<button type="button" class="cite" data-src="${esc(id)}" aria-label="Source ${num(id)}">${num(id)}</button>`).join("")}}
+function srcLi(id,n){const s=src(id);if(!s)return`<li><span class="i">${n}</span><span class="t">Missing source ${esc(id)}</span></li>`;
+  return`<li><span class="i">${n}</span><span class="t">${esc(s.title)}</span><span class="m">${esc([s.sender,fmt(s.at),s.kind!=="email"?s.kindLbl:""].filter(Boolean).join(", "))}</span><span class="m">${esc(s.gist)} ${srcLink(s)}</span></li>`}
+
+/* ---------- filtering ---------- */
+function filteredDeals(){
+  const q=S.q.trim();let ds=Object.values(S.deals).filter(d=>match(hay(d),q));
+  if(S.company)ds=ds.filter(d=>(company(d)||"Not set")===S.company);
+  if(S.stage)ds=ds.filter(d=>d.stage===S.stage);
+  if(S.show==="active")ds=ds.filter(isActive);
+  else if(S.show==="you")ds=ds.filter(needsYou);
+  else if(S.show==="closed")ds=ds.filter(d=>isClosed(d)&&!isHeld(d));
+  else if(S.show==="held")ds=ds.filter(isHeld);
+  else if(STATUS[S.show])ds=ds.filter(d=>d.status===S.show&&!isHeld(d));
+  const by={prio:(a,b)=>(PRIO[a.status]??5)-(PRIO[b.status]??5)||lastAt(b).localeCompare(lastAt(a)),
+    recent:(a,b)=>lastAt(b).localeCompare(lastAt(a)),stale:(a,b)=>lastAt(a).localeCompare(lastAt(b)),
+    stage:(a,b)=>(STAGE_IX[a.stage]??0)-(STAGE_IX[b.stage]??0)||addr(a).localeCompare(addr(b)),address:(a,b)=>addr(a).localeCompare(addr(b))};
+  return ds.sort(by[S.sort]||by.prio)}
+
+/* ---------- toolbar ---------- */
+function counts(){const all=Object.values(S.deals);
+  return{needs:all.filter(needsYou).length,completions:all.filter(inCompletions).length,
+    conflicts:Object.values(S.conflicts).filter(c=>c.status!=="settled").length,comeback:comeBacks().length}}
+function renderSeg(){const c=counts();
+  $("#seg").innerHTML=VIEWS.map(([k,v])=>`<button type="button" data-v="${k}" aria-pressed="${S.view===k}">${esc(v)}${c[k]?`<span class="n">${c[k]}</span>`:""}</button>`).join("");
+  $("#seg").querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{S.view=b.dataset.v;setHash(S.view==="deals"?(S.open?"deal-"+S.open:""):S.view==="tasks"&&S.person?"tasks-"+S.person:S.view);render()})}
+function renderChips(){
+  const c=$("#chips");const all=Object.values(S.deals);
+  if(S.view==="tasks"){renderPersonChips(c);return}
+  if(S.view!=="deals"){c.innerHTML="";c.hidden=true;return}c.hidden=false;
+  const cnt=f=>all.filter(f).length;
+  const opts=[["active","Active",cnt(isActive)],["you","Needs you",cnt(needsYou)],
+    ...["waiting_danny","at_risk","blocked","moving","waiting_them"].map(k=>[k,STATUS[k],cnt(d=>d.status===k&&!isHeld(d))]).filter(x=>x[2]),
+    ["held","Held",cnt(isHeld)],["closed","Lost & closed",cnt(d=>isClosed(d)&&!isHeld(d))],["all","All",all.length]];
+  const companies=[...new Set(all.map(d=>company(d)||"Not set"))].sort();
+  c.innerHTML=opts.map(([k,v,n])=>`<button type="button" class="chip ${STATUS[k]?"s-"+k:""}" data-show="${k}" aria-pressed="${S.show===k}">${STATUS[k]&&k!=="held"?'<span class="dot"></span>':""}${esc(v)} <span class="n">${n}</span></button>`).join("")+
+   `<div class="sel"><label>Company <select id="f-co"><option value="">All</option>${companies.map(x=>`<option${x===S.company?" selected":""}>${esc(x)}</option>`).join("")}</select></label>
+    <label>Stage <select id="f-st"><option value="">All</option>${STAGES.map(s=>`<option value="${esc(s.id)}"${s.id===S.stage?" selected":""}>${esc(s.name)}</option>`).join("")}</select></label>
+    <button type="button" class="btn walkgo" id="walk-go" title="Opens your active properties one at a time with the chat ready. Starts from the property you have open, or the top of the list.">${S.walk?"Going through: "+(S.walk.ids.indexOf(S.open)+1)+" of "+S.walk.ids.length:S.open&&S.deals[S.open]?"Go through one by one from here":"Go through active properties one by one"}</button>
+    <label>Sort <select id="f-so">${[["prio","Needs attention first"],["recent","Latest activity"],["stale","Gone quiet"],["stage","Stage"],["address","Address"]].map(([k,v])=>`<option value="${k}"${k===S.sort?" selected":""}>${v}</option>`).join("")}</select></label></div>`;
+  c.querySelectorAll("[data-show]").forEach(b=>b.onclick=()=>{S.show=b.dataset.show;render()});
+  $("#f-co").onchange=e=>{S.company=e.target.value;render()};$("#f-st").onchange=e=>{S.stage=e.target.value;render()};$("#f-so").onchange=e=>{S.sort=e.target.value;render()};
+  $("#walk-go").onclick=()=>{if(S.walk&&S.deals[S.open]){S.view="deals";render();walkFocus()}else startWalk()};
+}
+
+/* ---------- deals view ---------- */
+function emptyMsg(){return !S.loaded?"Loading deals…":Object.keys(S.deals).length?"No deals match. Clear the search or pick another filter.":"No deals yet. Ask Claude in the Deal Cycle project to run an import."}
+function renderDeals(){
+  const v=$("#view");const ds=filteredDeals();
+  if(S.open&&!S.deals[S.open])S.open=null;
+  if(!S.open&&ds.length&&matchMedia("(min-width:981px)").matches)S.open=ds[0].id;
+  const rows=ds.map(d=>{const nx=nextStep(d);const a=days(lastAt(d));const st=isHeld(d)?"held":d.status;
+    return`<button type="button" class="row s-${esc(st)}${isClosed(d)||isHeld(d)?" closed":""}" data-id="${esc(d.id)}" aria-current="${S.open===d.id}">
+      ${frontUrl(d)?`<img class="th" src="${esc(frontUrl(d))}" alt="" loading="lazy">`:`<span class="th" aria-hidden="true"></span>`}
+      <span class="ad">${esc(addr(d))} <span class="pc">${esc(pcode(d))}</span></span><span class="age" title="Last activity">${esc(ago(a))}</span>
+      <span class="meta"><span class="pill">${esc(STATUS[st]||st)}</span>${paTag(d)}${esc(stageName(d.stage))}${company(d)?", "+esc(company(d)):""}</span>
+      ${nx?`<span class="nx"><b>${esc(nx.lbl)}:</b> ${esc(nx.text)}</span>`:""}</button>`}).join("");
+  v.innerHTML=`<div class="split"><section class="list" aria-label="Deals"><div class="lh"><span>${ds.length} deal${ds.length===1?"":"s"}</span><span>Last activity</span></div>${rows||`<div class="none">${emptyMsg()}</div>`}</section><section id="deal" aria-live="polite"></section></div>`;
+  v.querySelectorAll(".row").forEach(b=>b.onclick=()=>openDeal(b.dataset.id));
+  renderDeal()}
+/* The property Danny has open is saved privately (data/users/<his id>/focus) so Claude in his main chat knows which property he means. */
+let FOCUS_T=0;function setFocus(id){if(!id||!S.db||!S.uid)return;clearTimeout(FOCUS_T);FOCUS_T=setTimeout(()=>{const d=S.deals[id];if(!d)return;
+  try{S.db.collection("data/users/"+S.uid+"/private/focus").doc("current").set({deal_id:id,address:addr(d)+" "+pcode(d),at:nowIso()}).catch(()=>{})}catch(e){}},400)}
+function openDeal(id){setFocus(id);S.view="deals";S.open=id;S.tab="summary";const d=S.deals[id];
+  if(d&&S.show==="active"&&!isActive(d))S.show="all";setHash("deal-"+id);render();
+  if(!matchMedia("(min-width:981px)").matches)setTimeout(()=>$("#deal")?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}),30)}
+
+/* photo strip on the card: front, satellite, title plan; empty slots say so; Editors can add or replace */
+/* "What it needs from you": first thing on every card. Danny's open decisions (needs_you items), his own to-dos and next step,
+   and, when the deal is waiting on him with nothing more specific, the "where it is" line as the ask. */
+const isDannyOwner=o=>/danny|^you$|^me$/i.test(String(o||""));
+function askBox(d,cites){const out=[];
+  needsItems(d.id).forEach(i=>out.push(`${esc(i.text)}${cites(i.source_ids)}`));
+  openTasks(d.id).filter(i=>i.kind==="todo"&&isDannyOwner(i.owner)).forEach(i=>out.push(`${esc(i.text)}${i.due?` <span class="msg">by ${esc(fmtD(i.due))}</span>`:""}${cites(i.source_ids)}`));
+  const ns=d.next_step;if(ns?.text&&!ns.done&&isDannyOwner(ns.owner))out.push(`${esc(ns.text)}${ns.due?` <span class="msg">by ${esc(fmtD(ns.due))}</span>`:""}${cites(ns.source_ids)}`);
+  if(!out.length&&["waiting_danny","at_risk","blocked"].includes(d.status)&&d.headline)out.push(`${esc(d.headline)}${cites(d.headline_sources||d.headline_source_ids)}`);
+  if(!out.length){const w=openTasks(d.id).filter(i=>i.kind==="outstanding").length;
+    return`<div class="ask none"><span class="k">Needs from you</span><div>Nothing right now${w?`. Waiting on others for ${w} thing${w>1?"s":""}`:""}.</div></div>`}
+  return`<div class="ask"><span class="k">Needs from you</span>${out.length>1?`<ul>${out.map(x=>`<li>${x}</li>`).join("")}</ul>`:`<div style="font-size:.95rem">${out[0]}</div>`}</div>`}
+function stripHtml(d,p,cites){const ph=p.photos||{};
+  const any=SHOTS.some(([k])=>shotUrl(ph[k]));
+  if(!any)return S.assets?`<div class="addph msg">No photos yet. ${SHOTS.map(([k,lbl])=>`<button type="button" class="up" data-up="${k}">Add ${esc(lbl.toLowerCase())}</button>`).join(" ")}<span id="stripmsg" hidden></span></div>`:"";
+  const shots=SHOTS.filter(([k])=>shotUrl(ph[k])).map(([k,lbl])=>{const s=ph[k];const u=shotUrl(s);
+    const img=u?`<a href="${esc(u)}" target="_blank" rel="noopener" title="Open full size"><img src="${esc(u)}" alt="${esc(lbl)} of ${esc(addr(d))}" loading="lazy"></a>`
+      :`<span class="ph">No ${esc(lbl.toLowerCase())} yet</span>`;
+    const cap=`<span class="cap"><b>${esc(lbl)}</b>${s?.caption?` <span>${esc(s.caption)}</span>`:""}${cites(s?.source_ids)}${S.assets?` <button type="button" class="up" data-up="${k}">${u?"Replace":"Add"}</button>`:""}</span>`;
+    return`<div class="shot">${img}${cap}</div>`}).join("");
+  return`<section class="strip" aria-label="Photos">${shots}<div class="msg" id="stripmsg" hidden></div></section>`}
+async function uploadShot(d,slot){if(!S.assets||!S.db)return;const p=prop(d);const pid=d.property_id;if(!pid){alert("This deal has no property record to attach a photo to.");return}
+  const inp=document.createElement("input");inp.type="file";inp.accept="image/png,image/jpeg,image/webp,image/gif";
+  inp.onchange=async()=>{const f=inp.files?.[0];if(!f)return;const m=$("#stripmsg");if(m){m.hidden=false;m.textContent="Uploading…"}
+    try{const up=await S.assets.upload(f,{type:mimeOf(f)});
+      const fresh=await freshDoc("properties/"+pid)||{};const old=fresh.photos?.[slot]?.asset_id||"";
+      await citedWrite({deal_id:d.id,field:"photo "+slot.replace("_"," "),old_value:old,new_value:up.id,col:"properties",doc_id:pid,create:false,
+        patch:(sid,at)=>({photos:{...(fresh.photos||{}),[slot]:{asset_id:up.id,caption:f.name.replace(/\.[a-z0-9]+$/i,""),at,source_ids:[sid],by:S.uid||""}}})});
+      if(m)m.textContent="Saved."}
+    catch(e){const c=e?.code;if(m)m.textContent="Couldn’t add the photo: "+(c==="too_large"?"the file is over 20 MB.":c==="unsupported_type"?"use a JPG, PNG, WebP or GIF.":c==="quota_or_state"?"this page’s photo storage is full.":(e?.message||"upload failed."))}};
+  inp.click()}
+
+function fundBox(d,cites){const c=completion(d);
+  const dl=c.left==null?"No completion date":c.left<0?`${-c.left} days overdue`:c.left===0?"Completes today":`${c.left} days left`;
+  return`<section class="fund l-${c.state}" aria-label="Funded for completion"><div class="fh"><span class="light" aria-hidden="true"></span><b>Funded for completion? ${esc(LIGHT[c.state])}</b>${cites(c.cite_ids)}<span class="dl">${esc(dl)}</span></div>
+    <dl><dt>Completion date</dt><dd>${c.date?esc(fmtD(c.date)):"Not known yet"}</dd>
+    <dt>Funding</dt><dd>${esc(c.source||"Not known yet")}${c.note?", "+esc(c.note):""}</dd>
+    <dt>Loan offer</dt><dd>${c.loan_offer?"In":"Not in yet"}</dd>
+    ${c.extras?`<dt>Unpaid extras</dt><dd>${esc(c.extras)}</dd>`:""}
+    <dt>Master</dt><dd>${masterLink("loans")||"Finance Tracker"}</dd></dl></section>`}
+
+function itemLine(i,cites){const w=i.at?fmtD(i.at):i.date?fmtD(i.date):"";
+  const body=[i.label?`<b>${esc(i.label)}:</b>`:"",esc(i.text||i.value||i.status||""),i.status&&i.text?`<span class="who">(${esc(i.status)})</span>`:""].filter(Boolean).join(" ");
+  return`<li class="${w?"":"nw"}">${w?`<span class="when">${esc(w)}</span>`:""}<span>${body}${cites(i.source_ids)}${i.url?` <a href="${esc(i.url)}" target="_blank" rel="noopener" style="color:var(--ink);font-size:.78rem">open</a>`:""}</span></li>`}
+function sectionHtml(key,d,cites){const sec=SECTIONS[key];const its=dealItems(d.id).filter(i=>sec.kinds.includes(i.kind));
+  const ms=SECTION_MASTERS[key].map(masterLink).filter(Boolean);
+  let h=ms.length?`<div class="master">Master: ${ms.join(" and ")}</div>`:"";
+  if(key==="sale"){const legs=arr(d.legs);if(legs.length)h+=`<section><h3>Legs ${legs.length>1?"(back-to-back)":""}</h3><div class="legs">${legs.map(l=>`<div class="leg"><b>${esc(l.role==="sell"?"Sell leg":l.role==="buy"?"Buy leg":(l.role||"Leg"))}</b>${esc(l.counterparty||l.buyer||l.seller||"")}${l.stage?`<div class="msg">${esc(stageName(l.stage)||l.stage)}${l.completion_date?", completes "+esc(fmtD(l.completion_date)):""}</div>`:""}${l.note?`<div>${esc(l.note)}</div>`:""}${cites(l.source_ids)}</div>`).join("")}</div></section>`}
+  if(key==="auction"){const ae=its.filter(i=>i.kind==="auction_entry").sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+    if(ae.length)h+=`<section><h3>Auction entries <span class="n">${ae.length}</span></h3><div class="tbl"><table><thead><tr><th>House</th><th>Date</th><th>Lot</th><th>Guide</th><th>Result</th><th></th></tr></thead><tbody>${ae.map(i=>`<tr><td>${esc(i.house||"")}</td><td>${esc(fmtD(i.date))}</td><td>${esc(i.lot||"")}</td><td>${esc(i.guide||"")}</td><td>${esc(i.result||"")}</td><td>${cites(i.source_ids)}</td></tr>`).join("")}</tbody></table></div></section>`;
+    const ck=its.filter(i=>i.kind==="checklist");if(ck.length)h+=`<section><h3>Lot readiness <span class="n">${ck.filter(i=>i.done).length}/${ck.length}</span></h3><ul class="check">${ck.map(i=>`<li class="${i.done?"done":""}">${esc(i.label||i.text)}${cites(i.source_ids)}</li>`).join("")}</ul></section>`;
+    const of=its.filter(i=>i.kind==="offer");if(of.length)h+=`<section><h3>Offers <span class="n">${of.length}</span></h3><ul class="items box">${of.map(i=>itemLine(i,cites)).join("")}</ul></section>`;
+    return h||`<div class="msg">No auction entries yet.</div>`}
+  const groups={sale:[["sale","Sale"],["money_confirmed","Money confirmed"]],finance:[["loan","Loan summary"],["funded","Funding"]],
+    works:[["works","Works"],["bc_cert","Building control certificate"],["planning","Planning"],["invoice_state","Invoices"]]}[key];
+  groups.forEach(([k,t])=>{const g=its.filter(i=>i.kind===k);if(g.length)h+=`<section><h3>${esc(t)} <span class="n">${g.length}</span></h3><ul class="items box">${g.map(i=>itemLine(i,cites)).join("")}</ul></section>`});
+  return h}
+
+
+/* 6m prior approvals: objections red, past consultation with none green */
+function paState(a){const today=new Date().toISOString().slice(0,10);const ob=+a.objections||0;
+  if(a.decision)return{cls:"done",tag:"grey",lbl:"Decided: "+a.decision};
+  if(ob>0)return{cls:"red",tag:"red",lbl:`${ob} objection${ob>1?"s":""}`};
+  if(a.consult_end&&today>a.consult_end)return{cls:"green",tag:"green",lbl:"Consultation over, no objections: heading for approval"};
+  return{cls:"",tag:"grey",lbl:a.consult_end?"Consultation open until "+fmtD(a.consult_end):"Consultation date not known"}}
+function paTag(d){const pa=arr(d.pa);if(!pa.length)return"";const ss=pa.map(paState);
+  const t=ss.find(x=>x.tag==="red")||ss.find(x=>x.cls==="green")||ss[0];
+  return`<span class="pat ${t.tag}">${t.tag==="red"?"PA objection":t.cls==="green"?"PA: heading for approval":t.cls==="done"?"PA decided":"PA consultation open"}</span>`}
+function paBox(d){const pa=arr(d.pa);if(!pa.length)return"";
+  return`<section class="pa" aria-label="Prior approvals"><h3>6m prior approvals</h3>${pa.map(a=>{const x=paState(a);
+    return`<div class="pa-r ${x.cls}"><b>${esc(a.ref)} · ${esc(x.lbl)}</b>${esc(a.what||"")}${a.council?" · "+esc(a.council):""}
+      <div class="msg">Consultation ends ${a.consult_end?esc(fmtD(a.consult_end)):"?"}${a.decision_due?" · decision due "+esc(fmtD(a.decision_due)):""}${a.consulted!=null?" · "+esc(a.consulted)+" neighbours consulted":""} · checked ${esc(fmtD(a.checked_at))}${a.url?` · <a href="${esc(a.url)}" target="_blank" rel="noopener">council page</a>`:""}</div>
+      ${a.objection_text?`<div class="pa-q">Objection ${a.objection_date?esc(fmtD(a.objection_date)):""}: “${esc(a.objection_text)}”</div>`:""}
+      ${a.notified?`<div class="msg">Sent to David and Hannah ${esc(fmtD(a.notified))}</div>`:(+a.objections>0?`<div class="msg"><b>Not yet sent to David and Hannah</b></div>`:"")}</div>`}).join("")}</section>`}
+function renderDeal(){
+  const box=$("#deal");if(!box)return;const d=S.deals[S.open];
+  if(!d){box.innerHTML=matchMedia("(min-width:981px)").matches?`<div class="empty">${S.loaded?(Object.keys(S.deals).length?"Pick a deal to see its card.":"Deal cards appear here once the first import is approved."):"Loading…"}</div>`:"";return}
+  const C=citer(),cites=C.cites;const st=STAGE_IX[d.stage]??0;const items=dealItems(d.id);const by=k=>items.filter(i=>i.kind===k);const p=prop(d);
+  const status=isHeld(d)?"held":d.status;
+  const plan=by("planning_summary"),wks=by("works_summary");const MASTER_LINKS="Planning and works (masters)";
+  const factsFor=sid=>items.filter(i=>i.kind==="fact"&&i.stage===sid&&!(i.label===MASTER_LINKS&&(plan.length||wks.length))).map(f=>`<dt>${esc(f.label)}</dt><dd>${esc(f.value??f.text)}${cites(f.source_ids)}</dd>`).join("");
+  const li=(i,when,cls="")=>{const w=when?fmt(i.at):(i.due?"due "+fmtD(i.due):"");return`<li class="${w?"":"nw"} ${cls}">${w?`<span class="when">${esc(w)}</span>`:""}<span>${esc(i.text)}${cites(i.source_ids)}${i.owner?` <span class="who">(${esc(i.owner)})</span>`:""}</span></li>`};
+  const list=(a,cls,when,none)=>a.length?`<ul class="items ${cls}">${a.map(i=>li(i,when,i.kind==="action"?"act":"")).join("")}</ul>`:`<div class="msg">${none}</div>`;
+  const out=by("outstanding").filter(i=>!i.done),todo=by("todo").filter(i=>!i.done),nys=needsItems(d.id),cfs=dealConflicts(d.id),unv=dealUnverified(d.id);
+  const tl=[...items.filter(i=>i.kind==="activity"||i.kind==="action"),
+    ...Object.values(S.notes).filter(n=>n.deal_id===d.id&&n.kind==="draft_log").map(n=>({...n,kind:"action"}))].sort((a,b)=>(b.at||"").localeCompare(a.at||""));
+  const reqs=dealRequests(d.id).filter(r=>r.status==="open"),doneReqs=dealRequests(d.id).filter(r=>r.status!=="open");
+  const edits=Object.values(S.sources).filter(s=>s.kind==="tracker_edit"&&s.deal_id===d.id).sort((a,b)=>String(b.at||"").localeCompare(String(a.at||"")));
+  const prevStages=STAGES.filter(s=>s.id!==d.stage&&items.some(i=>i.kind==="fact"&&i.stage===s.id&&!(i.label===MASTER_LINKS&&(plan.length||wks.length))));
+  const msum=(title,its)=>its.length?`<section class="msum"><h3>${esc(title)}</h3>${its.map(i=>`<div class="mbox"><div class="mrow">${i.url?`<a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.row_label||"Open master row")}</a>`:esc(i.row_label||"")}${i.read_at?`<span class="msg">read ${esc(fmtD(i.read_at))}</span>`:""}</div><dl class="facts">${arr(i.lines).map(l=>`<dt>${esc(l.label)}</dt><dd>${esc(l.text)}${cites(i.source_ids)}</dd>`).join("")}</dl></div>`).join("")}</section>`:"";
+  const fl=d.flags||{};const flags=[fl.dispute&&"Dispute",fl.enforcement&&"Enforcement",fl.do_not_contact&&"Do not contact"].filter(Boolean);
+  const propLine=[company(d)||"Company not set",p.nominee?"buyer "+p.nominee:"",p.let_status,p.manager?"managed by "+p.manager:""].filter(Boolean).join(", ");
+  const head=`<div class="dh"><div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="pill">${esc(STATUS[status]||status)}</span>${cites(d.field_sources?.status)}<span class="co">${esc(stageName(d.stage))}${d.stage_set_by==="danny"?" (your setting)":""}${cites(d.field_sources?.stage)}, ${esc(propLine)}</span></div>
+      <h2>${esc(addr(d))} <span style="font-family:var(--mono);font-size:.78rem;color:var(--muted);font-weight:400">${esc(pcode(d))}</span></h2>
+      <div class="coline${company(d)?"":" unset"}">${STAGE_IX[d.stage]!=null&&STAGE_IX[d.stage]<STAGE_IX.completed?"Buying company":"Company"}: <b>${esc(company(d)||"Not set. Tell Claude which company")}</b>${cites(d.field_sources?.company||d.company_sources)}</div>
+      ${arr(p.aliases).length?`<div class="msg">Also known as ${esc(arr(p.aliases).join("; "))}</div>`:""}
+      ${flags.length?`<div class="flags">${flags.map(f=>`<span class="flag">${esc(f)}</span>`).join("")}</div>`:""}
+      <div class="track" aria-label="Stage ${st+1} of ${STAGES.length}">${STAGES.map((s,i)=>`<span class="${i<st?"past":i===st?"now":""}" title="${esc(s.name)}"></span>`).join("")}</div>
+      <div class="tracklbl">Stage ${st+1} of ${STAGES.length}: ${esc(stageName(d.stage))}</div></div>
+      ${!shotUrl(p.photos?.front)&&d.photo?.url?`<img class="pic" src="${esc(d.photo.url)}" alt="Front of ${esc(addr(d))}">`:""}</div>
+    ${askBox(d,cites)}
+    ${stripHtml(d,p,cites)}
+    ${inCompletions(d)||d.stage==="exchanged"?fundBox(d,cites):""}
+    ${paBox(d)}<div><div class="now-box"><span class="k">Where it is</span>${esc(d.headline||"No summary yet.")}${cites(d.headline_sources||d.headline_source_ids)}</div>
+      ${d.next_step?.text&&!d.next_step.done?`<div class="nextln"><b>Next step:</b> ${esc(d.next_step.text)}${d.next_step.owner?` <span class="who">(${esc(d.next_step.owner)})</span>`:""}${d.next_step.due?` <span class="msg">due ${esc(fmtD(d.next_step.due))}</span>`:""}${cites(d.next_step.source_ids)}</div>`:""}
+      <div class="resume" id="resume"></div>
+      ${privBox(d)}
+      <div class="acts" role="group" aria-label="Deal actions">
+        ${S.canEdit?`<button type="button" class="btn primary" data-act="edit">Edit</button>`:""}
+        ${S.sample?`<button type="button" class="btn" data-act="ask">Ask Claude</button>`:""}
+        ${S.mcp?`<button type="button" class="btn" data-act="draft">Draft email</button>`:""}
+        ${S.db&&S.uid?`<button type="button" class="btn" data-act="req">Send to Claude</button>`:""}
+      </div></div>`;
+  const secCount=k=>items.filter(i=>SECTIONS[k].kinds.includes(i.kind)).length+(k==="sale"?arr(d.legs).length:0);
+  const tabs=[["summary","Summary",out.length+todo.length+nys.length+reqs.length],["timeline","Timeline",tl.length+edits.length],
+    ...Object.keys(SECTIONS).filter(k=>secCount(k)).map(k=>[k,SECTIONS[k].name,secCount(k)]),["people","People & notes",0],["sources","Sources",-1]];
+  if(!tabs.some(t=>t[0]===S.tab))S.tab="summary";
+  const priv=S.priv[d.id];
+  const panes={
+    summary:()=>`${reqs.length?`<section><h3>Sent to Claude, open <span class="n">${reqs.length}</span></h3><ul class="items box reqs">${reqs.map(r=>`<li><span class="when">${esc(fmtD(r.at))}</span><span>${esc(r.text)} <span class="who" data-uid="${esc(r.by||"")}"></span></span></li>`).join("")}</ul></section>`:""}
+       ${doneReqs.length?`<details class="prev"><summary>Requests Claude has dealt with (${doneReqs.length})</summary><ul class="items" style="margin-top:6px">${doneReqs.map(r=>`<li><span class="when">${esc(fmtD(r.done_at||r.at))}</span><span>${esc(r.text)} <b>${esc(r.status==="declined"?"Declined":"Done")}:</b> ${esc(r.result||"")}</span></li>`).join("")}</ul></details>`:""}
+       ${nys.length||cfs.length?`<section><h3>Needs you <span class="n">${nys.length+cfs.length}</span></h3><ul class="items box">${nys.map(i=>li(i,false)).join("")}${cfs.map(c=>`<li class="nw"><span>Conflict on <b>${esc(c.field)}</b>: ${arr(c.values).map(v=>esc(v.value)+cites(v.source_ids||v.source_id)).join(" vs ")}</span></li>`).join("")}</ul></section>`:""}
+       ${msum("Planning",plan)}${msum("Works",wks)}
+       <section><h3>${esc(stageName(d.stage))} details</h3>${factsFor(d.stage)?`<dl class="facts">${factsFor(d.stage)}</dl>`:`<div class="msg">No ${esc(stageName(d.stage).toLowerCase())} details yet.</div>`}
+       ${prevStages.length?`<details class="prev" style="margin-top:8px"><summary>Earlier stages (${prevStages.map(s=>esc(s.name)).join(", ")})</summary>${prevStages.map(s=>`<h3 style="margin-top:10px">${esc(s.name)}</h3><dl class="facts">${factsFor(s.id)}</dl>`).join("")}</details>`:""}</section>
+       <section><h3>Waiting on others <span class="n">${out.length}</span></h3>${list(out,"box",false,"Nobody owes anything.")}</section>
+       <section><h3>To-dos <span class="n">${todo.length}</span></h3>${list(todo,"box",false,"No to-dos.")}</section>
+       ${unv.length?`<section class="unv"><h3>Unverified <span class="n">${unv.length}</span></h3><div class="msg" style="margin-bottom:6px">Not yet confirmed against email. Not used for stage moves.</div><ul class="items">${unv.map(c=>`<li class="nw"><span><b>${esc(c.field)}:</b> ${esc(c.value)}${cites(c.source_ids||c.source_id)}</span></li>`).join("")}</ul></section>`:""}
+       `,
+    timeline:()=>`<section><h3>Actions and activity, newest first</h3>${list(tl,"timeline",true,"Nothing logged yet.")}</section>
+       <section><h3>Edits <span class="n">${edits.length}</span></h3>${edits.length?`<ul class="items timeline edits">${edits.map(s=>`<li><span class="when">${esc(fmt(s.at))}</span><span><b>${esc(s.field||"")}</b> <span class="chg">${esc(show(s.old_value))} → ${esc(show(s.new_value))}</span>${cites([s.id])} <span class="who" data-uid="${esc(s.user_id||"")}"></span>${s.decision==="danny"?` <span class="pill s-waiting_danny">your decision</span>`:""}</span></li>`).join("")}</ul>`:`<div class="msg">No edits made on this page yet.</div>`}</section>`,
+    people:()=>{const ppl=Object.entries(d.people||{}).map(([k,v])=>{const pk=keyFor(String(v).replace(/\(.*?\)/g,"").split(",")[0].split(/\s+and\s+|\s*\/\s*/)[0]);
+        return`<dt>${esc(k)}</dt><dd>${esc(v)}${flagLbl(DIR[pk])?` <span class="dnc" title="${esc(DIR[pk].dnc_reason||"")}">${esc(flagLbl(DIR[pk]))}</span>`:""}${pk?` <button type="button" data-person="${esc(pk)}">their tasks</button>`:""}</dd>`}).join("");
+      const notes=Object.values(S.notes).filter(n=>n.deal_id===d.id&&n.kind!=="draft_log"&&n.kind!=="come_back").sort((a,b)=>(b.at||"").localeCompare(a.at||""));
+      return`${ppl?`<section><h3>People</h3><dl class="people">${ppl}</dl></section>`:""}
+       <section class="note"><h3>Team notes <span class="n">${notes.length}</span></h3>
+       ${notes.length?`<ul class="items box" style="margin-bottom:8px">${notes.map(n=>`<li><span class="when">${esc(fmtD(n.at))}</span><span>${esc(n.text)} <span class="who" data-uid="${esc(n.by||"")}"></span></span></li>`).join("")}</ul>`:""}
+       <textarea id="note" aria-label="Add a note on this deal" placeholder="Add a note for the team and Claude. Keep figures out: amounts go in private."></textarea>
+       <div class="r"><button class="btn" type="button" id="savenote" disabled>Add note</button><span class="msg" id="notemsg"></span></div></section>`},
+  };
+  Object.keys(SECTIONS).forEach(k=>panes[k]=()=>sectionHtml(k,d,cites));
+  const rendered=Object.fromEntries(Object.entries(panes).map(([k,f])=>[k,f()]));
+  rendered.sources=C.order.length?`<ol class="srcs">${C.order.map((id,i)=>srcLi(id,i+1)).join("")}</ol>`:`<div class="msg">No sources cited yet.</div>`;
+  const wi=S.walk&&S.view!=="offers"?S.walk.ids.indexOf(d.id):-1;
+  const walkBar=wi<0?"":`<div class="walk" role="navigation" aria-label="Going through active properties"><b>Property ${wi+1} of ${S.walk.ids.length}</b><span>Chat with Claude about this property below, then go to the next one.</span>${comeBacks().length?`<button type="button" class="lnk" data-v2="comeback">Come back to: ${comeBacks().length}</button>`:""}
+    <span class="sp"><button type="button" class="btn" data-walk="-1"${wi?"":" disabled"}>← Previous</button><button type="button" class="btn primary" data-walk="1">${wi+1<S.walk.ids.length?"Next property →":"Finish"}</button><button type="button" class="btn" data-walk="stop">Back to the list</button></span></div>`;
+  let navBar="";if(wi<0&&S.view!=="offers"){const L=filteredDeals().map(x=>x.id),ni=L.indexOf(d.id);
+    if(ni>=0&&L.length>1)navBar=`<div class="walk pnav" role="navigation" aria-label="Move between properties"><b>${ni+1} of ${L.length}</b><span class="sp"><button type="button" class="btn" data-pnav="${esc(L[ni-1]||"")}"${ni?"":" disabled"}>← Previous</button><button type="button" class="btn primary" data-pnav="${esc(L[ni+1]||"")}"${ni+1<L.length?"":" disabled"}>Next property →</button></span></div>`}
+  box.innerHTML=`<article class="deal s-${esc(status)}">${walkBar}${navBar}${head}
+    ${S.view==="offers"?"":chatHtml(d)}${wi<0?"":`<div class="walknext"><button type="button" class="btn primary" data-walk="1">${wi+1<S.walk.ids.length?"Done here, next property →":"Done, finish"}</button></div>`}
+    <div class="tabs" role="tablist">${tabs.map(([k,v,n])=>`<button type="button" class="tab" role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${esc(v)}${k==="sources"?`<span class="n">${C.order.length}</span>`:n?`<span class="n">${n}</span>`:""}</button>`).join("")}</div>
+    <div class="pane" role="tabpanel">${rendered[S.tab]}</div>
+    <div class="msg">Card updated ${esc(fmt(d.updated_at))}${arr(d.origin_projects).length?", from "+esc(arr(d.origin_projects).join(", ")):""}</div></article>`;
+  const resume=src(d.resume_source);
+  if(resume?.url)$("#resume").innerHTML=`<a class="btn primary" href="${esc(resume.url)}" target="_blank" rel="noopener">Pick up here: open the latest email</a><span class="msg">${esc(resume.sender)}, ${esc(fmt(resume.at))}</span>`;
+  box.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;renderDeal()});
+  box.querySelectorAll("[data-v2]").forEach(b=>b.onclick=()=>{S.view=b.dataset.v2;setHash(S.view);render();scrollTo({top:0})});
+  box.querySelectorAll("[data-pnav]").forEach(b=>b.onclick=()=>{const id=b.dataset.pnav;if(!id||!S.deals[id])return;openDeal(id);requestAnimationFrame(()=>{const bx=$("#deal");if(bx){bx.scrollTop=0;bx.scrollIntoView({block:"start"})}const r=document.querySelector(`.row[data-id="${CSS.escape(id)}"]`);if(r)r.scrollIntoView({block:"nearest"})})});
+  box.querySelectorAll("[data-walk]").forEach(b=>b.onclick=()=>b.dataset.walk==="stop"?stopWalk():walkStep(+b.dataset.walk));
+  box.querySelectorAll("[data-person]").forEach(b=>b.onclick=()=>showPerson(b.dataset.person));
+  box.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>({edit:openEdit,ask:openAsk,draft:openDraft,req:openReq}[b.dataset.act])(d.id));
+  box.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>uploadShot(d,b.dataset.up));
+  wireCites(box);if(S.view!=="offers")wireChat(box,d);fillNames(box);
+  const ta=box.querySelector("#note");if(ta){const sv=$("#savenote"),nm=$("#notemsg");
+    if(!S.db){ta.disabled=true;nm.textContent="Notes save once the database connects."}
+    ta.oninput=()=>{sv.disabled=!S.db||!ta.value.trim()};
+    sv.onclick=async()=>{sv.disabled=true;nm.textContent="Saving…";const at=new Date().toISOString();
+      try{const by=S.user?await S.user.id():null;await S.db.collection("notes").add({text:ta.value.trim(),at,deal_id:d.id,by:by||""});ta.value="";nm.textContent="Note added. Claude reads it on the next update."}
+      catch(e){nm.textContent="Couldn’t save the note: "+(e?.code==="invalid_argument"?"you don’t have write access here.":(e?.message||"database unavailable."));sv.disabled=false}}}
+}
+/* owner-only private box: rows live in data/users/<owner id>/private/deals, which no one else can read */
+const PRIV_ORDER=["offer","offer_amount","current_offer","agreed_price","agreed","price","deposit","ceiling","offer_ceiling","max_bid","reserve","costs","cost","refurb","break_even"];
+function privFlat(o,p=""){return Object.entries(o||{}).flatMap(([k,v])=>v&&typeof v==="object"&&!Array.isArray(v)?privFlat(v,p+k+" "):[[p+k,Array.isArray(v)?v.join(", "):String(v??"")]])}
+function privBox(d){if(!S.isOwner)return"";const pv=S.priv[d.id];
+  const rank=k=>{const i=PRIV_ORDER.findIndex(w=>k.toLowerCase().startsWith(w));return i<0?99:i};
+  const rows=pv?privFlat(pv).filter(([k])=>!/^(deal_id|source_ids|updated_at)$/.test(k)).sort((a,b)=>rank(a[0])-rank(b[0])):[];
+  return`<details class="priv" open style="margin-top:10px"><summary>Private, only you see this</summary>${rows.length?`<dl class="facts" style="margin-top:8px">${rows.map(([k,v])=>`<dt>${esc(k.replace(/_/g," "))}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`:`<div class="msg" style="margin-top:6px">No private figures for this deal yet.</div>`}${pv?.updated_at?`<div class="msg" style="margin-top:6px">Updated ${esc(fmt(pv.updated_at))}</div>`:""}</details>`}
+async function fillNames(root){const els=[...root.querySelectorAll("[data-uid]")].filter(e=>e.dataset.uid);if(!els.length||!S.user)return;
+  try{const ps=await S.user.profiles([...new Set(els.map(e=>e.dataset.uid))]);els.forEach(e=>{e.textContent="("+(ps[e.dataset.uid]?.name||"Someone")+")"})}catch(e){}}
+
+/* citation popover */
+function wireCites(root){root.querySelectorAll(".cite").forEach(b=>b.onclick=e=>{e.stopPropagation();const s=src(b.dataset.src);const p=$("#pop");
+  p.innerHTML=s?`<span class="t">${esc(s.title)}</span><span class="m">${esc([s.sender,fmt(s.at),s.kind!=="email"?s.kindLbl:""].filter(Boolean).join(", "))}</span>${s.gist?`<span>${esc(s.gist)}</span>`:""}<span>${srcLink(s)}</span>`:`<span class="m">Source ${esc(b.dataset.src)} is missing.</span>`;
+  p.classList.add("on");const r=b.getBoundingClientRect();const w=p.offsetWidth,h=p.offsetHeight;
+  let x=Math.min(Math.max(16,r.left-20),innerWidth-w-16),y=r.bottom+6;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-6);p.style.left=x+"px";p.style.top=y+"px";p.querySelector("a")?.focus()})}
+document.addEventListener("click",e=>{if(!e.target.closest("#pop"))$("#pop").classList.remove("on")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#pop").classList.remove("on")});
+addEventListener("scroll",()=>$("#pop").classList.remove("on"),{passive:true,capture:true});
+
+/* ---------- needs you view ---------- */
+function dealBtn(d){return`<button type="button" class="lk" data-deal="${esc(d.id)}">${esc(addr(d))}</button>`}
+function renderNeeds(){const v=$("#view");const q=S.q.trim();
+  const ds=Object.values(S.deals).filter(d=>needsYou(d)&&match(hay(d),q));
+  if(!ds.length){v.innerHTML=`<div class="empty">${S.loaded?(Object.keys(S.deals).length?"Nothing needs you right now.":"Nothing needs you yet. Suggested stage moves, conflicts and questions for you will show here."):"Loading…"}</div>`;return}
+  const C=citer();
+  const moves=[],qs=[],cf=[],st=[];
+  ds.forEach(d=>{needsItems(d.id).forEach(i=>(i.suggest_stage||i.suggest_status?moves:qs).push({d,i}));
+    dealConflicts(d.id).forEach(c=>cf.push({d,c}));
+    openTasks(d.id).filter(i=>keyFor(i.owner)==="you").forEach(i=>qs.push({d,i}));
+    if(["waiting_danny","at_risk","blocked"].includes(d.status))st.push(d)});
+  const ln=(d,body,right,cites)=>`<div class="ln"><span>${body}${cites||""}</span><span class="r">${right||""}</span><span class="tm">${dealBtn(d)}<span>${esc(stageName(d.stage))}</span></span></div>`;
+  const card=(t,f,rows)=>rows.length?`<section class="card"><div class="gh"><b>${t}</b><span class="f">${f}</span><span class="n">${rows.length}</span></div>${rows.join("")}</section>`:"";
+  v.innerHTML=`<div class="board">
+    ${card("Suggested stage moves","Lost, rescind, unwind and backward moves wait for you",moves.map(({d,i})=>ln(d,esc(i.text)+(i.suggest_stage?` <span class="pill s-waiting_danny">to ${esc(stageName(i.suggest_stage))}</span>`:i.suggest_status?` <span class="pill s-waiting_danny">to ${esc(STATUS[i.suggest_status]||i.suggest_status)}</span>`:""),fmtD(i.at),C.cites(i.source_ids))))}
+    ${card("Questions and your tasks","Reply in the project chat",qs.map(({d,i})=>ln(d,esc(i.text),i.due?"due "+fmtD(i.due):fmtD(i.at),C.cites(i.source_ids))))}
+    ${card("Conflicts on these deals","Your answer wins",cf.map(({d,c})=>ln(d,`<b>${esc(c.field)}</b>: `+arr(c.values).map(x=>esc(x.value)+C.cites(x.source_ids||x.source_id)).join(" vs "),fmtD(c.opened_at||c.at))))}
+    ${card("Deals waiting on you","Status set to your call, at risk or blocked",st.map(d=>ln(d,`<span class="pill s-${esc(d.status)}">${esc(STATUS[d.status])}</span> ${esc(d.headline||"")}`,ago(days(lastAt(d))),C.cites(d.headline_sources||d.headline_source_ids))))}
+  </div>`;wireDealLinks(v);wireCites(v)}
+
+
+/* ---------- offer submitted view: mirrors Danny's "offers submitted" sheet tab ---------- */
+const OFF_STATE={live:"Offer submitted",old:"Old deals",bought:"Agreed / bought",sold_other:"Sold to someone else"};
+const kNum=v=>{if(v==null||v==="")return null;const m=String(v).replace(/,/g,"").match(/£?\s*(\d+(?:\.\d+)?)\s*(k|m)?/i);if(!m)return null;let n=parseFloat(m[1]);const u=(m[2]||"").toLowerCase();if(u==="m")n*=1000;else if(!u&&n>=10000)n/=1000;return n};
+const kFmt=n=>n==null?"":"£"+(Math.round(n*10)/10)+"k";
+function renderOffers(){const v=$("#view");const q=S.q.trim().toLowerCase();
+  const all=Object.values(S.offers).filter(o=>o.state!=="removed").sort((a,b)=>(a.n||999)-(b.n||999));
+  const cnt=k=>all.filter(o=>(o.state||"live")===k).length;
+  const rows=all.filter(o=>(S.offShow==="all"||(o.state||"live")===S.offShow)&&(!q||[o.address,o.agent,o.latest,o.decision].join(" ").toLowerCase().includes(q)));
+  const own=S.isOwner;
+  const checks=o=>(o.listing?`<div><b>Listing:</b> ${esc(o.listing)}</div>`:"")+arr(o.checks).map(c=>`<div><b>${esc(c.what)}:</b> ${c.url?`<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.result)}</a>`:esc(c.result)}${c.at?` <span class="msg">(${esc(fmtD(c.at))})</span>`:""}</div>`).join("");
+  const thumb=o=>{const d=S.deals[o.deal_id];const u=d&&frontUrl(d);return u?`<img class="of-th" src="${esc(u)}" alt="Front of ${esc(o.address)}" loading="lazy">`:`<span class="of-th of-noimg">No photo</span>`};
+  const money=o=>{const pv=S.offPriv["r"+o.n]||{};const mx=kNum(pv.max),of=kNum(pv.offered);const room=mx!=null&&of!=null?mx-of:null;
+    return`<td>${esc(pv.max||"")}</td><td>${esc(pv.offered?kFmt(of)||pv.offered:"")}${pv.offered_at?`<div class="msg">${esc(fmtD(pv.offered_at))}</div>`:""}</td><td class="${room!=null&&room<=0?"late":""}">${room==null?"":kFmt(room)}</td>`};
+  const open=S.offOpen&&S.deals[S.offOpen]?S.offOpen:null;
+  const reqsFor=o=>Object.values(S.requests).filter(r=>r.offer_row===o.n||(o.deal_id&&r.deal_id===o.deal_id&&r.via==="offers")).sort((a,b)=>String(a.at).localeCompare(String(b.at))).slice(-3);
+  v.innerHTML=`<div class="of-seg">${[["live"],["old"],["bought"],["sold_other"],["all"]].map(([k])=>`<button type="button" data-of="${k}" aria-pressed="${S.offShow===k}">${k==="all"?"All":esc(OFF_STATE[k])} <span class="n">${k==="all"?all.length:cnt(k)}</span></button>`).join("")}</div>
+  ${open?offerView(open,rows,own):""}
+  <section class="card"${open?" hidden":""}><div class="gh"><b>Offer submitted</b><span class="f">Matches your sheet tab, same row numbers. Click a row to open its full card.${own?" Max, offered and room are private to you.":""}</span><span class="n">${rows.length}</span></div>
+  ${rows.length?`<div class="of-wrap"><table class="of-tbl"><thead><tr><th>#</th><th></th><th>Address</th><th>Agent</th>${own?"<th>Max you'll pay</th><th>Most offered</th><th>Room</th>":""}<th>Station walk</th><th>Chase</th><th>Latest</th><th>Your decision</th><th>Checks</th><th>Next</th><th>Tell Claude</th></tr></thead><tbody>
+  ${rows.map(o=>`<tr class="of-row${o.deal_id===open?" on":""}" data-od="${esc(o.deal_id||"")}" tabindex="0"><td class="n">${esc(o.n)}</td><td>${thumb(o)}</td><td><b>${esc(o.address)}</b> ${tenBadge(o)} ${hmoBadge(o)}${whereLine(o)}${o.dimensions?`<div class="of-dim"><b>Waiting for Dimensions</b> since ${esc(fmtD(o.dimensions.since))} · chased weekly (Wed)${arr(o.dimensions.chases).length?" · last "+esc(arr(o.dimensions.chases).slice(-1)[0]):""}</div>`:""}${o.rm_url?` <a href="${esc(o.rm_url)}" target="_blank" rel="noopener">Rightmove advert</a>`:` <span class="ten ten-x">No Rightmove</span>`}<div class="msg">${esc(OFF_STATE[o.state||"live"])}${o.deal_id&&S.deals[o.deal_id]?"":" · no card yet"}</div></td><td>${esc(o.agent||"")}</td>${own?money(o):""}<td>${esc(o.station||"")}</td><td>${esc(o.cadence||"")}</td><td>${esc(o.latest||"")}${o.latest_at?` <span class="msg">(${esc(fmtD(o.latest_at))})</span>`:""}${o.email_url?` <a href="${esc(o.email_url)}" target="_blank" rel="noopener">email</a>`:""}</td><td class="of-dec">${esc(o.decision||"")}</td><td>${checks(o)}</td><td>${esc(o.next||"")}</td><td class="of-ask">${reqsFor(o).map(r=>`<div class="msg">${esc(r.status==="open"?"Waiting":"Done")}: ${esc(r.text)}${r.result?` → ${esc(r.result)}`:""}</div>`).join("")}<textarea rows="2" data-ask="${esc(o.n)}" placeholder="e.g. chase him, say we can't go higher"></textarea><button type="button" data-asksend="${esc(o.n)}">Send</button><span class="msg" data-askmsg="${esc(o.n)}"></span></td></tr>`).join("")}
+  </tbody></table></div>`:`<div class="empty">${S.loaded?"Nothing here yet.":"Loading…"}</div>`}</section>`;
+  v.querySelectorAll("[data-of]").forEach(b=>b.onclick=()=>{S.offShow=b.dataset.of;render()});
+  v.querySelectorAll(".of-row").forEach(r=>{const go=e=>{if(e.target.closest("a"))return;const id=r.dataset.od;if(!id||!S.deals[id])return;S.offOpen=id;S.open=id;S.tab="summary";render();scrollTo({top:0})};r.onclick=go;r.onkeydown=e=>{if(e.key==="Enter")go(e)}});
+  v.querySelectorAll(".of-ask").forEach(td=>td.onclick=e=>e.stopPropagation());
+  v.querySelectorAll("[data-asksend]").forEach(b=>b.onclick=async e=>{e.stopPropagation();const n=+b.dataset.asksend;const o=all.find(x=>x.n===n);const ta=v.querySelector(`[data-ask="${n}"]`);const m=v.querySelector(`[data-askmsg="${n}"]`);const t=(ta?.value||"").trim();if(!t||!o)return;
+    if(!S.db||!S.uid){m.textContent="Sign in to send.";return}b.disabled=true;
+    try{await S.db.collection("requests").doc(newId("rq")).set({deal_id:o.deal_id||"",offer_row:n,address:o.address,text:t,user_id:S.uid,by:S.uid,at:nowIso(),status:"open",result:"",via:"offers"});ta.value="";m.textContent="Sent to Claude."}catch(err){m.textContent="Couldn’t send: "+(err?.message||"error")}b.disabled=false});
+  const c=$("#of-close");if(c)c.onclick=()=>{S.offOpen=null;render();scrollTo({top:0})};
+  const nav=k=>{const i=rows.findIndex(o=>o.deal_id===open);const nx=rows.slice(i+k).concat(k<0?[]:[]);let j=i+k;while(j>=0&&j<rows.length&&!(rows[j].deal_id&&S.deals[rows[j].deal_id]))j+=k;if(j>=0&&j<rows.length){S.offOpen=rows[j].deal_id;S.open=S.offOpen;S.tab="summary";render();scrollTo({top:0})}};
+  $("#of-prev")?.addEventListener("click",()=>nav(-1));$("#of-next")?.addEventListener("click",()=>nav(1));
+  if(open){S.open=open;renderDeal();{const oo=rows.find(x=>x.deal_id===open)||Object.values(S.offers).find(x=>x.deal_id===open);if(oo)loadVisits(oo)}const d=S.deals[open];const cb=$("#of-chat");if(cb&&d){cb.innerHTML=chatHtml(d);wireChat(cb,d);fillNames(cb)}}}
+function offerView(id,rows,own){const i=rows.findIndex(o=>o.deal_id===id);const o=rows[i]||Object.values(S.offers).find(x=>x.deal_id===id)||{};const pv=S.offPriv["r"+o.n]||{};
+  const mx=kNum(pv.max),of=kNum(pv.offered);const room=mx!=null&&of!=null?mx-of:null;
+  const f=(k,v)=>v?`<dt>${k}</dt><dd>${v}</dd>`:"";
+  return`<div class="of-open"><div class="of-bar"><button type="button" id="of-close">← All offers</button><span class="of-nav"><button type="button" id="of-prev"${i<=0?" disabled":""}>‹ Previous</button><span class="msg">${i+1} of ${rows.length}</span><button type="button" id="of-next"${i<0||i>=rows.length-1?" disabled":""}>Next ›</button></span></div>
+   <h2 class="of-h">#${esc(o.n)} ${esc(o.address||"")} ${tenBadge(o)} ${hmoBadge(o)}</h2>${whereLine(o,true)}${headGrid(o)}
+   <div class="of-split"><section id="of-chat" class="of-chatcol"></section>
+    <div><section class="card" style="padding:10px 14px"><dl class="facts">${f("Agent",esc(o.agent||""))}${f("Chase",esc(o.cadence||""))}${f("Station",esc(o.station||""))}${f("Listing",esc(o.listing||""))}${f("Latest",esc(o.latest||"")+(o.email_url?` <a href="${esc(o.email_url)}" target="_blank" rel="noopener">email</a>`:""))}${f("Your decision",esc(o.decision||""))}${f("Next",esc(o.next||""))}${o.dimensions?f("Dimensions",`<b>${esc(o.dimensions.status||"")}</b>${arr(o.dimensions.chases).length?`<div class="msg">Chased ${esc(arr(o.dimensions.chases).join(", "))}</div>`:""}${o.dimensions.chase?`<div class="msg">${esc(o.dimensions.chase)}</div>`:""}${o.dimensions.email_url?` <a href="${esc(o.dimensions.email_url)}" target="_blank" rel="noopener">latest email</a>`:""}`):""}${o.rm_url?f("Advert",`<a href="${esc(o.rm_url)}" target="_blank" rel="noopener">Rightmove</a>`):""}${arr(o.checks).length?f("Checks",arr(o.checks).map(c=>`<div><b>${esc(c.what)}:</b> ${esc(c.result)}</div>`).join("")):""}</dl>
+     ${own&&(pv.max||pv.offered)?`<details class="priv" open style="margin-top:8px"><summary>Private, only you see this</summary><dl class="facts" style="margin-top:6px">${f("Max you'll pay",esc(pv.max||""))}${f("Most offered",esc(pv.offered?kFmt(of)||pv.offered:""))}${f("Room",room==null?"":esc(kFmt(room)))}${f("Notes",esc(pv.notes||pv.agent_figure||""))}</dl></details>`:""}</section>
+     <section id="of-visits" class="card" style="padding:10px 14px;margin-top:12px">${visitsHtml(o,null)}</section>
+     <section id="deal" aria-live="polite" style="margin-top:12px"></section></div></div></div>`}
+/* where it's up to: one line under the address, with whose move it is */
+const MOVE={none:["Nothing for you now","mv-n"],you:["Your move","mv-y"],wait:["Waiting on them","mv-w"]};
+function whereLine(o,big){if(!o.where)return`<div class="where${big?" big":""}"><span class="mv mv-x">Not checked yet</span></div>`;const m=MOVE[o.move]||MOVE.wait;
+  return`<div class="where${big?" big":""}"><span class="mv ${m[1]}">${m[0]}</span> ${esc(o.where)}</div>`}
+/* headline grid at the top of the property view: the key facts at a glance, details further down */
+function headGrid(o){const t=(k,v,cls)=>`<div class="hg-t${cls?" "+cls:""}"><div class="hg-k">${k}</div><div class="hg-v">${v}</div></div>`;
+  const lease=/^lease/i.test(o.tenure||"");
+  const ten=o.tenure?esc(o.tenure)+(lease?" · "+esc(o.lease_left?o.lease_left+" left":"years left unknown"):""):"Not checked yet";
+  const hmo=lease?"n/a (leasehold)":o.hmo?`${esc(o.hmo.council)}: ${esc({yes:"Article 4, HMO needs planning",no:"No Article 4, up to 6 under PD",coming:"Article 4 coming",unknown:"Article 4 unclear"}[o.hmo.a4]||"")}${/^https?:/.test(o.hmo.src||"")?` <a href="${esc(o.hmo.src)}" target="_blank" rel="noopener">source</a>`:""}`:"Not checked yet";
+  const rm=o.rm_url?`<a href="${esc(o.rm_url)}" target="_blank" rel="noopener">Open advert</a>${o.listing?`<div class="msg">${esc(o.listing)}</div>`:""}`:"<b>No Rightmove advert</b>";
+  const lat=o.latest_at?`${esc(fmtD?fmtD(o.latest_at):o.latest_at)}${o.email_url?` · <a href="${esc(o.email_url)}" target="_blank" rel="noopener">email</a>`:""}`:"Not checked in emails";
+  const agent=String(o.agent||"").replace(/<[^>]*>/g,"").split(/[\s,]+/).filter(x=>/@/.test(x)).map(x=>x.split("@")[0]+" ("+x.split("@")[1].split(".")[0]+")").join(", ")||esc(o.agent||"");
+  return`<div class="hg">${t("Tenure",ten,o.tenure?(lease?"amb":"grn"):"")}${t("HMO / Article 4",hmo,o.hmo?({yes:"red",no:"grn",coming:"amb"}[o.hmo.a4]||""):"")}${t("Rightmove",rm,o.rm_url?"":"gry")}${t("Station",esc(o.station||"Not checked"))}${t("Agent",esc(agent))}${t("Last news",lat)}${t("Chase",esc(o.cadence||""))}${o.dimensions?t("Dimensions",esc(o.dimensions.status||""),"amb"):""}${o.next?t("Next",esc(o.next)):""}</div><div class="msg" style="margin:0 0 10px">More detail below.</div>`}
+/* HMO / Article 4 badge: freeholds only */
+function hmoBadge(o){if(/^lease/i.test(o.tenure||""))return"";const h=o.hmo;
+  if(!h)return o.tenure?`<span class="ten ten-x">HMO ?</span>`:"";
+  const m={yes:["Article 4: HMO needs planning","ten-r"],no:["No Article 4: HMO to 6 under PD","ten-g"],coming:["Article 4 coming","ten-a"],unknown:["Article 4 unclear","ten-x"]}[h.a4]||["HMO ?","ten-x"];
+  return`<span class="ten ${m[1]}" title="${esc(h.council+": "+h.text)}">${m[0]}</span>`}
+/* tenure badge: freehold green; leasehold amber, red when under 80 years or flagged low; grey when not checked */
+function tenBadge(o){const t=String(o.tenure||"");if(!t)return`<span class="ten ten-x" title="Not checked yet">Tenure ?</span>`;
+  if(/^lease/i.test(t)){const y=parseInt(o.lease_left,10);const low=(!isNaN(y)&&y<80)||/low/i.test(o.lease_left||"");
+    return`<span class="ten ${low?"ten-r":"ten-a"}" title="${esc(o.tenure_source||"")}">Leasehold · ${esc(isNaN(y)?(o.lease_left?"years left "+o.lease_left:"years left unknown"):y+" yrs left")}</span>`}
+  return`<span class="ten ten-g" title="${esc(o.tenure_source||"")}">${esc(t)}</span>`}
+/* YSL and other site visits: stored on the offer row (o.visits) plus a live look in Outlook for YSL emails on this street or postcode */
+const YSL="yslpropertycare@gmail.com",VIS={};
+function visitsHtml(o,live){const seen={},items=[];
+  arr(o.visits).forEach(v=>{const k=v.email_id||v.date+v.by;if(!seen[k]){seen[k]=1;items.push(v)}});
+  arr(live).forEach(m=>{if(!seen[m.id]){seen[m.id]=1;items.push({date:String(m.receivedDateTime||"").slice(0,10),by:m.senderName||m.sender||"YSL",summary:m.summary||m.subject||"",email_url:m.webLink,email_id:m.id})}});
+  items.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const st=live==null&&S.mcp?`<span class="msg">Checking Outlook for YSL emails…</span>`:"";
+  return`<div class="gh" style="margin:0 0 6px"><b>Visits</b><span class="f">YSL and site visits</span><span class="n">${items.length}</span></div>${items.length?items.map(v=>`<div style="padding:6px 0;border-top:1px solid var(--line)"><b>${esc(v.date||"")}</b> · ${esc(v.by||"")}${v.email_url?` · <a href="${esc(v.email_url)}" target="_blank" rel="noopener">open email</a>`:""}<div class="msg" style="white-space:pre-wrap">${esc(String(v.summary||"").slice(0,600))}</div>${arr(v.points).length?`<ul style="margin:4px 0 0 18px">${arr(v.points).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}</div>`).join(""):(st||`<span class="msg">No visits on file.</span>`)}${items.length?st:""}`}
+async function loadVisits(o){const box=$("#of-visits");if(!box)return;const key="r"+o.n;
+  if(VIS[key]){box.innerHTML=visitsHtml(o,VIS[key]);return}
+  if(!S.mcp){box.innerHTML=visitsHtml(o,[]);return}
+  const d=S.deals[o.deal_id]||{address:o.address};const st=streetOf(d),pc=(String(o.address||"").match(/[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}/i)||[])[0]||"";
+  const hits=[],seen={};
+  try{for(const q of [st.length>3?`"${st}"`:"",pc?`"${pc}"`:""].filter(Boolean)){for(const k of ["sender","recipient"]){
+      const r=await S.mcp.callTool(M365,"outlook_email_search",{query:q,[k]:YSL,limit:25},{cache:false});
+      mcpItems(r).forEach(m=>{if(m&&m.id&&!seen[m.id]){const hay=(m.subject||"")+" "+(m.summary||"");
+        if((pc&&pcNorm(hay).includes(pcNorm(pc)))||(st.length>3&&hay.toLowerCase().includes(st.toLowerCase()))){seen[m.id]=1;hits.push(m)}}})}}}catch(e){}
+  VIS[key]=hits;if(S.offOpen===o.deal_id&&$("#of-visits"))$("#of-visits").innerHTML=visitsHtml(o,hits)}
+
+/* ---------- completions view ---------- */
+function renderCompletions(){const v=$("#view");const q=S.q.trim();
+  const ds=Object.values(S.deals).filter(d=>inCompletions(d)&&match(hay(d),q)).map(d=>({d,c:completion(d)}))
+    .sort((a,b)=>(LIGHT_ORDER[a.c.state]-LIGHT_ORDER[b.c.state])||((a.c.left??9999)-(b.c.left??9999)));
+  if(!ds.length){v.innerHTML=`<div class="empty">${S.loaded?"No exchanged deals waiting to complete.":"Loading…"}</div>`;return}
+  const C=citer();
+  v.innerHTML=`<section class="card"><div class="gh"><b>Completions</b><span class="f">Unfunded first, then by days left. Red when completion is within 14 days and no loan offer is in; amber instead when a resale buyer has exchanged. Master: ${masterLink("loans")||"Finance Tracker"}</span><span class="n">${ds.length}</span></div>
+   ${ds.map(({d,c})=>`<div class="ln l-${c.state}" style="border-left:3px solid var(--c)"><span><span class="pill">${esc(LIGHT[c.state])}</span> ${dealBtn(d)}${C.cites(c.cite_ids)}</span>
+     <span class="r${c.left!=null&&c.left<=14?" late":""}">${c.date?esc(fmtD(c.date)):"no date"}${c.left!=null?"<br>"+(c.left<0?(-c.left)+" days overdue":c.left+" days left"):""}</span>
+     <span class="tm"><span>${esc(c.source||"Funding not known")}</span>${c.loan_offer?"<span>loan offer in</span>":"<span>no loan offer yet</span>"}${c.extras?`<span>unpaid extras: ${esc(c.extras)}</span>`:""}<span>${esc(stageName(d.stage))}</span></span></div>`).join("")}</section>`;
+  wireDealLinks(v);wireCites(v)}
+
+/* ---------- open conflicts view: see v5 below ---------- */
+function wireDealLinks(v){v.querySelectorAll("[data-deal]").forEach(b=>b.onclick=()=>{if(S.deals[b.dataset.deal])openDeal(b.dataset.deal)})}
+
+/* ---------- tasks view ---------- */
+function allTasks(){const q=S.q.trim();
+  return Object.values(S.items).filter(i=>(i.kind==="todo"||i.kind==="outstanding")&&!i.done&&S.deals[i.deal_id]&&isActive(S.deals[i.deal_id]))
+    .map(i=>({...i,people:itemPeople(i),deal:S.deals[i.deal_id]}))
+    .filter(t=>match((t.text+" "+(t.owner||"")+" "+t.people.map(k=>DIR[k]?.name+" "+(DIR[k]?.firm||"")).join(" ")+" "+addr(t.deal)+" "+pcode(t.deal)).toLowerCase(),q))}
+function personCounts(tasks){const c={};tasks.forEach(t=>t.people.forEach(k=>c[k]=(c[k]||0)+1));
+  return Object.entries(c).sort((a,b)=>(DIR[a[0]]?.order??5)-(DIR[b[0]]?.order??5)||b[1]-a[1]||(DIR[a[0]]?.name||"").localeCompare(DIR[b[0]]?.name||""))}
+function renderPersonChips(c){c.hidden=false;const ts=allTasks();const pc=personCounts(ts);
+  c.innerHTML=`<button type="button" class="chip" data-p="" aria-pressed="${!S.person}">Everyone <span class="n">${ts.length}</span></button>`+
+    pc.map(([k,n])=>`<button type="button" class="chip" data-p="${esc(k)}" aria-pressed="${S.person===k}">${esc(DIR[k]?.name||k)} <span class="n">${n}</span></button>`).join("");
+  c.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{S.person=b.dataset.p;setHash(S.person?"tasks-"+S.person:"tasks");render()})}
+function renderTasks(){
+  const v=$("#view");const tasks=allTasks();let groups=personCounts(tasks).map(([k])=>k);
+  if(S.person)groups=groups.filter(k=>k===S.person);
+  if(!groups.length){v.innerHTML=`<div class="empty">${S.loaded?(S.person?"Nothing open for "+esc(DIR[S.person]?.name||S.person)+".":(Object.keys(S.deals).length?"No open tasks match.":"No tasks yet. They appear once deals are imported.")):"Loading…"}</div>`;return}
+  const t0=today();
+  v.innerHTML=`<div class="tasks">${groups.map(k=>{const p=DIR[k]||{name:k};const ts=tasks.filter(t=>t.people.includes(k)).sort((a,b)=>(a.due||"9").localeCompare(b.due||"9")||(PRIO[a.deal.status]??5)-(PRIO[b.deal.status]??5));
+    const roles=p.roles?.size?[...p.roles].join(", "):"";
+    return`<section class="pgroup"><div class="gh"><b>${esc(p.name)}</b>${flagLbl(p)?`<span class="dnc" title="${esc(p.dnc_reason||"")}">${esc(flagLbl(p))}</span>`:""}<span class="f">${esc([p.firm,roles].filter(Boolean).join(", "))}</span><span class="n">${ts.length} open</span></div>
+      ${ts.map(t=>{const C=citer();const late=t.due&&String(t.due).slice(0,10)<t0;const owner=keyFor(String(t.owner||"").split("/")[0]);
+        return`<div class="task"><span>${esc(t.text)}${C.cites(t.source_ids)}</span><span class="due${late?" late":""}">${t.due?(late?"overdue ":"due ")+esc(fmtD(t.due)):""}</span>
+        <span class="tm"><span class="kind">${t.kind==="outstanding"?"waiting on":"to-do"}</span>${owner!==k&&t.owner?`<span>${esc(t.owner)}</span>`:""}<button type="button" data-deal="${esc(t.deal.id)}">${esc(addr(t.deal))}</button><span class="pill s-${esc(t.deal.status)}">${esc(STATUS[t.deal.status]||"")}</span>${t.at?`<span>since ${esc(fmtD(t.at))}</span>`:""}</span></div>`}).join("")}</section>`}).join("")}</div>`;
+  v.querySelectorAll("[data-deal]").forEach(b=>b.onclick=()=>openDeal(b.dataset.deal));
+  wireCites(v)}
+function showPerson(k){S.view="tasks";S.person=k;setHash("tasks-"+k);render();scrollTo({top:0})}
+
+/* ---------- stages, rules, imports ---------- */
+function renderAbout(){const b=$("#aboutbody");
+  const rules=Object.values(S.rules).filter(r=>r.text).sort((a,b)=>(a.n??99)-(b.n??99));
+  const ms=masters();
+  const imps=Object.values(S.imports).sort((a,b)=>String(b.at||b.date||"").localeCompare(String(a.at||a.date||""))).slice(0,8);
+  b.innerHTML=`<div class="cols">
+   <section><h3>Stages</h3>${Object.keys(S.stages).length?`<ol class="stg">${STAGES.map(s=>`<li><b>${esc(s.name)}</b><span class="ev">Moves here on: ${esc(s.evidence||"")}</span><span class="sk">${arr(s.skills).length?"Skills: "+esc(arr(s.skills).join(", ")):""}</span></li>`).join("")}</ol>`:`<div class="msg">${S.loaded?"Stages not loaded yet.":"Loading…"}</div>`}</section>
+   <section><h3>Rules</h3>${rules.length?`<ol class="rul">${rules.map(r=>`<li><b>${esc(r.title)}.</b> ${esc(r.text)}</li>`).join("")}</ol>`:`<div class="msg">${S.loaded?"Rules not loaded yet.":"Loading…"}</div>`}
+     ${ms.length?`<h3 style="margin-top:14px">Masters</h3><dl class="facts">${ms.map(m=>`<dt>${esc(m.field)}</dt><dd>${masterLink(m.key)}</dd>`).join("")}</dl>`:""}
+     <h3 style="margin-top:14px">Imports</h3>${imps.length?`<ul class="items">${imps.map(i=>`<li><span class="when">${esc(fmtD(i.at||i.date))}</span><span>${esc(i.project||"")}: ${esc(i.summary||((i.counts?Object.entries(i.counts).map(([k,v])=>v+" "+k).join(", "):"")))}${i.checks_passed===false?" <span class=\"flag\">checks failed</span>":""}</span></li>`).join("")}</ul>`:`<div class="msg">No imports run yet.</div>`}</section></div>`}
+
+/* ---------- routing / render ---------- */
+/* ---------- go through active properties one by one (11 Nov 2026) ----------
+   Snapshot of the Active list in the current sort / company / stage filter, so the order stays fixed while cards update.
+   Each stop opens the card with its own chat focused; instructions go through the normal per-deal chat. */
+function startWalk(){const from=S.view==="deals"&&S.open&&S.deals[S.open]?S.open:null;S.show="active";S.q="";const qi=$("#q");if(qi)qi.value="";const ids=filteredDeals().map(d=>d.id);
+  if(from&&!ids.includes(from))ids.unshift(from);
+  if(!ids.length){S.walk=null;render();return}
+  S.walk={ids};walkOpen(from?ids.indexOf(from):0)}
+function walkOpen(i){const ids=S.walk.ids;i=Math.max(0,Math.min(ids.length-1,i));let j=i;while(j<ids.length&&!S.deals[ids[j]])j++;if(j>=ids.length){stopWalk();return}
+  S.view="deals";S.open=ids[j];setFocus(ids[j]);S.tab="summary";setHash("deal-"+ids[j]);render();walkFocus()}
+function walkStep(k){if(!S.walk)return;const ids=S.walk.ids,i=ids.indexOf(S.open);
+  if(k>0&&i+1>=ids.length){stopWalk(true);return}let j=i+k;while(j>=0&&j<ids.length&&!S.deals[ids[j]])j+=k;if(j<0||j>=ids.length)return;walkOpen(j)}
+function stopWalk(done){S.walk=null;if(done){S.view="comeback";setHash("comeback")}render();scrollTo({top:0})}
+/* ---------- come-back list: notes with kind "come_back", added by the chat's add_come_back tool ---------- */
+const comeBacks=()=>Object.values(S.notes).filter(n=>n.kind==="come_back"&&!n.done)
+  .sort((a,b)=>String(a.when||"9").localeCompare(String(b.when||"9"))||addr(S.deals[a.deal_id]||{}).localeCompare(addr(S.deals[b.deal_id]||{}))||String(a.at||"").localeCompare(String(b.at||"")));
+function renderComeBack(){const v=$("#view");const q=S.q.trim();
+  const cs=comeBacks().filter(n=>{const d=S.deals[n.deal_id];return match(((d?hay(d):"")+" "+n.text).toLowerCase(),q)});
+  if(!cs.length){v.innerHTML=`<div class="empty">${S.loaded?"Nothing to come back to. As you go through properties, Claude adds open questions and things to revisit here.":"Loading…"}</div>`;return}
+  const groups=[];cs.forEach(n=>{let g=groups.find(x=>x.id===n.deal_id);if(!g)groups.push(g={id:n.deal_id,items:[]});g.items.push(n)});
+  v.innerHTML=`<div class="tasks">${groups.map(g=>{const d=S.deals[g.id];return`<section class="pgroup"><div class="gh"><b>${d?esc(addr(d)):"Property"}</b><span class="f">${d?esc(pcode(d)+" · "+stageName(d.stage)):""}</span><span class="n">${g.items.length}</span></div>
+    ${g.items.map(n=>`<div class="task"><span>${n.question?`<span class="kind">Question</span> `:""}${esc(n.text)}</span><span class="due">${n.when?esc(fmtD(n.when)):""}</span>
+      <span class="tm">${d?`<button type="button" data-cbgo="${esc(d.id)}">Open the property and chat</button>`:""}<button type="button" data-cbdone="${esc(n.id)}">Done</button><span class="msg" role="status"></span></span></div>`).join("")}</section>`}).join("")}</div>`;
+  v.querySelectorAll("[data-cbgo]").forEach(b=>b.onclick=()=>{openDeal(b.dataset.cbgo);requestAnimationFrame(()=>{const n=$("#ch-in");if(n){n.scrollIntoView({block:"center"});n.focus({preventScroll:true})}})});
+  v.querySelectorAll("[data-cbdone]").forEach(b=>b.onclick=async()=>{const m=b.parentElement.querySelector(".msg");b.disabled=true;
+    try{await S.db.collection("notes").doc(b.dataset.cbdone).update({done:true,done_at:nowIso(),done_by:S.uid||""});if(S.notes[b.dataset.cbdone])S.notes[b.dataset.cbdone].done=true;render()}
+    catch(e){b.disabled=false;m.textContent="Couldn’t save: "+dbErr(e)}})}
+function walkFocus(){requestAnimationFrame(()=>{const box=$("#deal");const w=box?.querySelector(".walk");
+  if(w){if(matchMedia("(min-width:981px)").matches)box.scrollTop=0;w.scrollIntoView({block:"start",behavior:"smooth"})}
+  const n=$("#ch-in");if(n)n.focus({preventScroll:true})})}
+function setHash(h){try{history.replaceState(null,"","#"+h)}catch(e){location.hash=h}}
+function fromHash(){const h=(location.hash||"").slice(1);let m;
+  if((m=h.match(/^deal-([A-Za-z0-9-]+)$/))){S.view="deals";S.open=m[1]}
+  else if(h==="tasks"){S.view="tasks";S.person=""}
+  else if((m=h.match(/^tasks-(.+)$/))){S.view="tasks";S.person=decodeURIComponent(m[1])}
+  else if(["needs","completions","conflicts","offers","comeback"].includes(h))S.view=h}
+addEventListener("hashchange",()=>{fromHash();render()});
+function render(){buildDir();try{document.body.classList.toggle("walking",!!S.walk&&S.view==="deals")}catch(e){}
+  if(S.view==="deals"&&S.open&&S.deals[S.open]&&S.show==="active"&&!isActive(S.deals[S.open]))S.show="all";
+  renderSeg();renderChips();
+  ({comeback:renderComeBack,offers:renderOffers,deals:renderDeals,tasks:renderTasks,needs:renderNeeds,completions:renderCompletions,conflicts:renderConflicts}[S.view]||renderDeals)();
+  renderAbout();
+  const n=Object.keys(S.deals).length;
+  if(n){const stamp=Object.values(S.deals).map(d=>d.updated_at||"").sort().pop();$("#sub").textContent=`${n} deals, last update ${fmt(stamp)}. Every line links to its source.`}
+  else if(S.loaded&&S.db)$("#sub").textContent="No deals yet. Every line will link to the email it came from.";
+  const rq=Object.values(S.requests).filter(r=>r.status==="open").length;const rn=$("#reqn");rn.hidden=!rq;rn.textContent=rq+" open request"+(rq===1?"":"s")+" for Claude"}
+let qt;$("#q").oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=e.target.value;if(S.view==="deals"&&S.q)S.show=S.show==="closed"?"closed":"all";if(!S.q&&S.show==="all")S.show="active";render()},120)};
+document.addEventListener("keydown",e=>{if(e.key==="/"&&!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)){e.preventDefault();$("#q").focus()}});
+
+$("#exp").onclick=async()=>{
+  const data={schema_version:3,exported_at:new Date().toISOString(),note:"Shared collections only. Private figures are never exported.",
+    properties:Object.values(S.properties),deals:Object.values(S.deals),items:Object.values(S.items),sources:Object.values(S.sources),people:Object.values(S.people),
+    stages:Object.values(S.stages),rules:Object.values(S.rules),claims:Object.values(S.claims),conflicts:Object.values(S.conflicts),imports:Object.values(S.imports),notes:Object.values(S.notes),requests:Object.values(S.requests)};
+  const txt=JSON.stringify(data,null,2);const m=$("#expmsg");
+  let dl=null;try{dl=await window.claude?.use?.("downloads")}catch(e){}
+  if(dl){try{await dl.save({filename:"deal-cycle-export-"+today()+".json",data:txt});m.textContent="Export saved.";return}catch(e){m.textContent="Export cancelled.";return}}
+  try{await navigator.clipboard.writeText(txt);m.textContent="Export copied to the clipboard as JSON."}catch(e){m.textContent="Export isn’t available in this view."}
+};
+
+/* ================= v4 (8 Nov 2026): update from the page =================
+   Edit (Editors only), Ask Claude (sample, propose then confirm), Draft email (Microsoft 365 outlook_create_draft only),
+   Send to Claude (requests collection). Every save writes a sources row {kind:"tracker_edit"} and cites it on the changed line.
+   Saves use update (merge) and re-read the record first. Private figures are never read or sent from here. */
+const FIELD_LBL={stage:"Stage",status:"Status",headline:"Where it is",completion_date:"Completion date",next_step:"Next step",
+  next_step_text:"Next step",next_step_owner:"Next step owner",next_step_due:"Next step due date"};
+const PROPOSABLE=["stage","status","headline","completion_date","next_step_text","next_step_owner","next_step_due"];
+const nowIso=()=>new Date().toISOString();
+const newId=p=>p+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);
+const isDate=v=>v===""||/^\d{4}-\d\d-\d\d$/.test(v);
+function dealVal(d,f){d=d||{};const ns=d.next_step||{};
+  return{stage:d.stage||"",status:d.status||"",headline:d.headline||"",completion_date:d.completion?.date||"",
+    next_step:ns.done?{text:"",owner:"",due:""}:{text:ns.text||"",owner:ns.owner||"",due:ns.due||""},
+    next_step_text:ns.done?"":ns.text||"",next_step_owner:ns.done?"":ns.owner||"",next_step_due:ns.done?"":ns.due||""}[f]??""}
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function checkValue(field,value){value=String(value??"").trim();
+  if(field==="stage"&&STAGE_IX[value]==null)throw new Error("Unknown stage id. Use one of: "+STAGES.map(s=>s.id).join(", "));
+  if(field==="status"&&!STATUS[value])throw new Error("Unknown status. Use one of: "+Object.keys(STATUS).join(", "));
+  if((field==="completion_date"||field==="next_step_due")&&!isDate(value))throw new Error("Dates must be YYYY-MM-DD or blank.");
+  if(field==="headline"&&!value)throw new Error("The 'Where it is' line can't be blank.");
+  return value}
+
+/* one cited write: source row first, then a merge-update (or create) on the target */
+async function citedWrite({deal_id,field,old_value,new_value,col,doc_id,create,patch}){
+  const sid=newId("te"),at=nowIso();
+  await S.db.collection("sources").doc(sid).set({kind:"tracker_edit",deal_id,field,old_value:old_value??"",new_value:new_value??"",
+    user_id:S.uid||"",at,decision:S.isOwner?"danny":"",target:col+"/"+doc_id,title:"Tracker edit: "+field});
+  const body=patch(sid,at);
+  if(create)await S.db.collection(col).doc(doc_id).set(body);else await S.db.collection(col).doc(doc_id).update(body);
+  return sid}
+/* the patch for one deal field, built against the fresh copy of the deal */
+function fieldPatch(field,value,fresh){return(sid,at)=>{const base={updated_at:at};
+  if(field==="stage")return{...base,stage:value,stage_set_by:S.isOwner?"danny":"team",field_sources:{stage:[sid]}};
+  if(field==="status")return{...base,status:value,field_sources:{status:[sid]}};
+  if(field==="headline")return{...base,headline:value,headline_sources:[sid]};
+  if(field==="completion_date")return{...base,completion:{date:value||null,source_ids:[sid,...arr(fresh.completion?.source_ids)]}};
+  const cur=dealVal(fresh,"next_step");let ns=cur;
+  if(field==="next_step")ns=value;else ns={...cur,[field.replace("next_step_","")]:value};
+  const empty=!ns.text;return{...base,next_step:{text:ns.text||"",owner:ns.owner||"",due:ns.due||"",done:empty,source_ids:[sid],set_at:at,set_by:S.uid||""}}}}
+async function saveField(id,field,value,fresh){
+  return citedWrite({deal_id:id,field:FIELD_LBL[field]||field,old_value:dealVal(fresh,field),new_value:value,col:"deals",doc_id:id,patch:fieldPatch(field,value,fresh)})}
+async function addItem(id,{kind,text,owner,due}){const iid=newId("it-pg");
+  return citedWrite({deal_id:id,field:kind==="outstanding"?"Waiting on added":"To-do added",old_value:"",new_value:text+(owner?" ("+owner+")":"")+(due?", due "+due:""),
+    col:"items",doc_id:iid,create:true,patch:(sid,at)=>({deal_id:id,kind,text,owner:owner||"",due:due||"",at,done:false,source_ids:[sid],added_by:S.uid||"",import_run:"page"})})}
+async function freshDoc(path){const s=await S.db.doc(path).get();return s.exists?s.data():null}
+
+/* ---------- dialog shell ---------- */
+const dlg=$("#dlg"),dlgbox=$("#dlgbox");let dlgCtl=null,dlgBack=null;
+function openDlg(title,html){dlgBack=document.activeElement;dlgbox.innerHTML=`<div class="bh"><b>${esc(title)}</b><button type="button" class="x" aria-label="Close">×</button></div>${html}`;
+  dlg.classList.add("on");dlgbox.querySelector(".x").onclick=closeDlg;setTimeout(()=>dlgbox.querySelector("textarea,input,select")?.focus(),30)}
+function closeDlg(){dlgCtl?.abort();dlgCtl=null;dlg.classList.remove("on");dlgbox.innerHTML="";EDIT=null;ASK=null;try{dlgBack?.focus()}catch(e){}}
+dlg.addEventListener("click",e=>{if(e.target===dlg)closeDlg()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&dlg.classList.contains("on"))closeDlg()});
+const dbErr=e=>e?.code==="invalid_argument"?"you don’t have write access for this.":e?.code==="quota_exceeded"?"the database is full.":(e?.message||"database unavailable.");
+
+/* ---------- 1. Edit ---------- */
+let EDIT=null;
+function snap(id,d,its,cfs){return{deal:{stage:dealVal(d,"stage"),status:dealVal(d,"status"),headline:dealVal(d,"headline"),completion_date:dealVal(d,"completion_date"),next_step:dealVal(d,"next_step")},
+  items:Object.fromEntries(its.map(i=>[i.id,{done:!!i.done}])),conflicts:Object.fromEntries(cfs.map(c=>[c.id,{status:c.status||"open"}]))}}
+function openEdit(id){const d=S.deals[id];if(!d||!S.canEdit||!S.db)return;
+  const its=dealItems(id).filter(i=>["todo","outstanding","needs_you"].includes(i.kind)&&!i.done),cfs=dealConflicts(id);
+  EDIT={id,its,cfs,base:snap(id,d,its,cfs),warn:""};renderEdit(null)}
+function editVals(){const g=s=>dlgbox.querySelector(s);if(!g("#e-stage"))return null;
+  return{stage:g("#e-stage").value,status:g("#e-status").value,headline:g("#e-head").value.trim(),completion_date:g("#e-comp").value,
+    next_step:{text:g("#e-nt").value.trim(),owner:g("#e-no").value.trim(),due:g("#e-nd").value},
+    add:{kind:g("#e-ak").value,text:g("#e-at").value.trim(),owner:g("#e-ao").value.trim(),due:g("#e-ad").value},
+    ticks:[...dlgbox.querySelectorAll("[data-tick]:checked")].map(x=>x.dataset.tick),
+    answers:[...dlgbox.querySelectorAll("[data-ans]")].map(x=>({id:x.dataset.ans,text:x.value.trim()})).filter(a=>a.text),
+    settles:EDIT.cfs.map(c=>{const r=dlgbox.querySelector(`input[name="cf-${CSS.escape(c.id)}"]:checked`);return r&&r.value!==""?{id:c.id,value:arr(c.values)[+r.value]?.value}:null}).filter(Boolean)}}
+function renderEdit(keep){const{id,its,cfs,base}=EDIT;const d=S.deals[id];const v=keep||{...base.deal,add:{kind:"todo",text:"",owner:"",due:""},ticks:[],answers:[],settles:[]};
+  const stOpts=STAGES.map(s=>`<option value="${esc(s.id)}"${s.id===v.stage?" selected":""}>${esc(s.name)}</option>`).join("")+(STAGE_IX[v.stage]==null&&v.stage?`<option selected value="${esc(v.stage)}">${esc(v.stage)}</option>`:"");
+  const ssOpts=Object.entries(STATUS).map(([k,n])=>`<option value="${k}"${k===v.status?" selected":""}>${esc(n)}</option>`).join("");
+  const open=its.filter(i=>i.kind!=="needs_you"),nys=its.filter(i=>i.kind==="needs_you");
+  const ans=id=>(v.answers.find(a=>a.id===id)||{}).text||"";
+  openDlg("Edit "+addr(d),`${EDIT.warn?`<div class="warn" role="alert">${EDIT.warn}</div>`:""}
+    <fieldset><legend>Where the deal is</legend><div class="g2">
+      <label class="f">Stage<select id="e-stage">${stOpts}</select></label>
+      <label class="f">Status<select id="e-status">${ssOpts}</select></label>
+      <label class="f">Completion date<input type="date" id="e-comp" value="${esc(v.completion_date)}"></label></div>
+      <label class="f">Where it is<textarea id="e-head">${esc(v.headline)}</textarea></label>
+      ${S.isOwner?`<div class="msg">You’re the owner: your changes count as your decision and win over emails and sheets.</div>`:`<div class="msg">Lost, rescind, unwind or a backward stage move: Danny decides these. Prefer Send to Claude for them.</div>`}</fieldset>
+    <fieldset><legend>Next step</legend><label class="f">What<input type="text" id="e-nt" value="${esc(v.next_step.text)}" placeholder="Leave blank to clear"></label>
+      <div class="g2"><label class="f">Who<input type="text" id="e-no" value="${esc(v.next_step.owner)}"></label><label class="f">Due<input type="date" id="e-nd" value="${esc(v.next_step.due)}"></label></div></fieldset>
+    <fieldset><legend>Add a to-do or “waiting on”</legend><div class="g2">
+      <label class="f">Kind<select id="e-ak"><option value="todo"${v.add.kind==="todo"?" selected":""}>To-do</option><option value="outstanding"${v.add.kind==="outstanding"?" selected":""}>Waiting on someone</option></select></label>
+      <label class="f">Who<input type="text" id="e-ao" value="${esc(v.add.owner)}"></label><label class="f">Due<input type="date" id="e-ad" value="${esc(v.add.due)}"></label></div>
+      <label class="f">Text<input type="text" id="e-at" value="${esc(v.add.text)}" placeholder="No figures: amounts go in private"></label></fieldset>
+    ${open.length?`<fieldset><legend>Tick done</legend>${open.map(i=>`<label class="ck"><input type="checkbox" data-tick="${esc(i.id)}"${v.ticks.includes(i.id)?" checked":""}><span>${esc(i.text)}${i.owner?` <span class="msg">(${esc(i.owner)})</span>`:""}</span></label>`).join("")}</fieldset>`:""}
+    ${nys.length?`<fieldset><legend>Answer “Needs you”</legend>${nys.map(i=>`<label class="f">${esc(i.text)}<textarea data-ans="${esc(i.id)}" placeholder="Your answer">${esc(ans(i.id))}</textarea></label>`).join("")}</fieldset>`:""}
+    ${cfs.length?`<fieldset><legend>Settle a conflict</legend>${cfs.map(c=>{const pick=(v.settles.find(s=>s.id===c.id)||{}).value;
+      return`<div><div style="font-size:.84rem;font-weight:600;margin-bottom:4px">${esc(c.field)}</div>${arr(c.values).map((x,k)=>`<label class="ck"><input type="radio" name="cf-${esc(c.id)}" value="${k}"${pick===x.value?" checked":""}><span>${esc(x.value)}</span></label>`).join("")}
+      <label class="ck"><input type="radio" name="cf-${esc(c.id)}" value=""${pick==null?" checked":""}><span class="msg">Leave open</span></label></div>`}).join("")}</fieldset>`:""}
+    <div class="foot2"><button type="button" class="btn primary" id="e-save">Save</button><button type="button" class="btn" id="e-cancel">Cancel</button><span class="msg" id="e-msg" role="status"></span></div>`);
+  $("#e-cancel").onclick=closeDlg;$("#e-save").onclick=saveEdit}
+async function saveEdit(){const v=editVals();if(!v)return;const{id,its,cfs,base}=EDIT;const btn=$("#e-save"),m=$("#e-msg");
+  const ch=[];["stage","status","headline","completion_date"].forEach(f=>{if(v[f]!==base.deal[f])ch.push({t:"field",f,val:v[f]})});
+  if(!same(v.next_step,base.deal.next_step))ch.push({t:"field",f:"next_step",val:v.next_step});
+  if(v.add.text)ch.push({t:"add"});v.ticks.forEach(x=>ch.push({t:"tick",id:x}));v.answers.forEach(a=>ch.push({t:"ans",id:a.id,text:a.text}));v.settles.forEach(s=>ch.push({t:"settle",id:s.id,value:s.value}));
+  if(!ch.length){m.textContent="Nothing has changed.";return}
+  try{["headline","completion_date"].forEach(f=>{if(ch.some(c=>c.f===f))checkValue(f,v[f])});if(!isDate(v.next_step.due))throw new Error("Next step due date is not a date.")}catch(e){m.textContent=e.message;return}
+  btn.disabled=true;m.textContent="Checking for changes…";
+  /* re-read the deal and everything this save touches, just before saving */
+  let fd,fits=[],fcfs=[];
+  try{fd=await freshDoc("deals/"+id);if(!fd)throw{message:"this deal no longer exists."};
+    fits=(await Promise.all(its.map(async i=>{const x=await freshDoc("items/"+i.id);return x?{...x,id:i.id}:{id:i.id,done:true}})));
+    fcfs=(await Promise.all(cfs.map(async c=>{const x=await freshDoc("conflicts/"+c.id);return x?{...x,id:c.id}:{id:c.id,status:"settled"}})))}
+  catch(e){btn.disabled=false;m.textContent="Couldn’t re-read the deal: "+dbErr(e);return}
+  const now=snap(id,fd,fits,fcfs);
+  if(!same(now,base)){const diffs=[];
+    Object.keys(now.deal).forEach(f=>{if(!same(now.deal[f],base.deal[f]))diffs.push(`<li><b>${esc(FIELD_LBL[f])}</b> is now “${esc(show(now.deal[f]))}” (was “${esc(show(base.deal[f]))}”)</li>`)});
+    Object.keys(now.items).forEach(k=>{if(!same(now.items[k],base.items[k]))diffs.push(`<li>“${esc(its.find(i=>i.id===k)?.text||k)}” was ${now.items[k].done?"ticked done or answered":"reopened"} by someone else</li>`)});
+    Object.keys(now.conflicts).forEach(k=>{if(!same(now.conflicts[k],base.conflicts[k]))diffs.push(`<li>Conflict on “${esc(cfs.find(c=>c.id===k)?.field||k)}” is now ${esc(now.conflicts[k].status)}</li>`)});
+    EDIT.base=now;EDIT.warn=`<b>This deal changed since you opened it.</b><ul style="margin:6px 0 4px;padding-left:1.2em">${diffs.join("")}</ul>Your entries are kept below. Check them against the new values and press Save again.`;
+    renderEdit(v);return}
+  m.textContent="Saving…";const fails=[];let done=0;
+  for(const c of ch){try{
+    if(c.t==="field")await saveField(id,c.f,c.val,fd);
+    else if(c.t==="add")await addItem(id,v.add);
+    else if(c.t==="tick"){const i=fits.find(x=>x.id===c.id);await citedWrite({deal_id:id,field:"Ticked done: "+(i.text||"").slice(0,80),old_value:"open",new_value:"done",col:"items",doc_id:c.id,
+      patch:(sid,at)=>({done:true,done_at:at,done_by:S.uid||"",source_ids:[...arr(i.source_ids),sid]})})}
+    else if(c.t==="ans"){const i=fits.find(x=>x.id===c.id);await citedWrite({deal_id:id,field:"Answered: "+(i.text||"").slice(0,80),old_value:"",new_value:c.text,col:"items",doc_id:c.id,
+      patch:(sid,at)=>({done:true,answer:c.text,answered_at:at,answered_by:S.uid||"",source_ids:[...arr(i.source_ids),sid]})})}
+    else if(c.t==="settle"){const cf=fcfs.find(x=>x.id===c.id);await citedWrite({deal_id:id,field:"Conflict settled: "+(cf.field||""),old_value:"open",new_value:c.value,col:"conflicts",doc_id:c.id,
+      patch:(sid,at)=>({status:"settled",settled_value:c.value,settled_at:at,settled_by:S.uid||"",settled_source_id:sid,updated_at:at})})}
+    done++}catch(e){fails.push((c.f?FIELD_LBL[c.f]:c.t)+": "+dbErr(e))}}
+  if(fails.length){btn.disabled=false;m.textContent=`Saved ${done} of ${ch.length}. Not saved: ${fails.join("; ")}`;return}
+  m.textContent=`Saved ${done} change${done===1?"":"s"}. Each is listed under Timeline → Edits.`;setTimeout(closeDlg,900)}
+
+/* ---------- 3. Ask Claude ---------- */
+let ASK=null;
+function cardData(id){const d=S.deals[id];const its=dealItems(id);const p=prop(d);const pick=k=>its.filter(i=>i.kind===k&&!i.done);
+  const people=Object.entries(d.people||{}).map(([role,v])=>{const k=keyFor(String(v).replace(/\(.*?\)/g,"").split(",")[0].split(/\s+and\s+|\s*\/\s*/)[0]);return{role,who:String(v),do_not_contact:!!(DIR[k]?.do_not_chase||DIR[k]?.never_email||DIR[k]?.go_via),never_email:!!DIR[k]?.never_email,go_via:DIR[k]?.go_via||""}});
+  const out={deal_id:id,address:addr(d),postcode:pcode(d),aliases:arr(p.aliases),company:company(d),
+    stage:{id:d.stage,name:stageName(d.stage),set_by:d.stage_set_by||""},status:{id:d.status,name:STATUS[d.status]||d.status},
+    where_it_is:d.headline||"",completion_date:d.completion?.date||null,funded_for_completion:LIGHT[completion(d).state],
+    next_step:d.next_step&&!d.next_step.done?{text:d.next_step.text,owner:d.next_step.owner,due:d.next_step.due}:null,
+    flags:d.flags||{},people,
+    todos:pick("todo").map(i=>({text:i.text,owner:i.owner||"",due:i.due||""})),waiting_on:pick("outstanding").map(i=>({text:i.text,owner:i.owner||"",due:i.due||""})),
+    needs_you:pick("needs_you").map(i=>i.text),
+    conflicts:dealConflicts(id).map(c=>({field:c.field,values:arr(c.values).map(x=>x.value),note:c.note||""})),
+    unverified:dealUnverified(id).map(c=>({field:c.field,value:c.value})),
+    facts:its.filter(i=>i.kind==="fact").slice(0,40).map(i=>({stage:i.stage||"",label:i.label||"",value:String(i.value??i.text??"")})),
+    master_summaries:its.filter(i=>/_summary$/.test(i.kind)).map(i=>({title:i.title||i.kind,lines:arr(i.lines).map(l=>l.label+": "+l.text)})),
+    recent_activity:its.filter(i=>i.kind==="activity"||i.kind==="action").sort((a,b)=>(b.at||"").localeCompare(a.at||"")).slice(0,12).map(i=>({at:i.at||"",text:i.text||""})),
+    open_requests_to_claude:dealRequests(id).filter(r=>r.status==="open").map(r=>r.text),
+    stage_ids:STAGES.map(s=>s.id+" = "+s.name),status_ids:Object.entries(STATUS).map(([k,n])=>k+" = "+n),today:today()};
+  let s=JSON.stringify(out);if(s.length>60000){out.facts=out.facts.slice(0,10);out.master_summaries=[];s=JSON.stringify(out)}return s.slice(0,90000)}
+const ASK_RULES=`You help the team on Danny Moore's Deal Cycle Tracker. Answer about ONE deal card, using only its data (call get_deal). Reply in UK English, in short plain sentences, leading with the answer. No headings. Never invent facts, dates or names; if the card doesn't say, say so. Never give or guess money figures (prices, offers, loans, fees): they are not on the card.
+If the person asks for a change, call propose_update (one call per field) or add_item. Nothing is saved until a person taps Confirm, so say "I've proposed…", never "I've changed…". Lost, rescind, unwind and backward stage moves are Danny's decision: you may propose them, but say Danny must confirm. If a request is not about this card, say what you can do instead.`;
+function openAsk(id){if(!S.sample)return;ASK={id,props:[],busy:false};
+  openDlg("Ask Claude: "+addr(S.deals[id]),`<label class="f">Your question or change<textarea id="a-q" placeholder="e.g. What is this waiting on? Or: next step is chase Zevi for the TR1, due Friday."></textarea></label>
+    <div class="foot2"><button type="button" class="btn primary" id="a-go">Ask</button><button type="button" class="btn" id="a-stop" hidden>Stop</button><span class="msg" id="a-msg" role="status">Claude sees this card only, never private figures.</span></div>
+    <div class="ans" id="a-ans" hidden aria-live="polite"></div><div id="a-props"></div>`);
+  $("#a-go").onclick=runAsk;$("#a-stop").onclick=()=>dlgCtl?.abort()}
+function proposeTools(id){return[
+  {name:"get_deal",description:"Returns this deal card as JSON: address, stage, status, where it is, completion date, next step, to-dos, waiting-ons, needs-you, conflicts, facts, recent activity, plus the valid stage_ids and status_ids. No private figures.",execute:()=>cardData(id)},
+  {name:"propose_update",description:"Propose a change to one field of this deal. field is one of: stage (a stage id), status (a status id), headline (the 'Where it is' line), completion_date (YYYY-MM-DD, or blank to clear), next_step_text, next_step_owner, next_step_due (YYYY-MM-DD). Shown to the person to Confirm or Cancel; nothing is saved until they confirm. Returns 'proposed' or an error.",
+    inputSchema:{type:"object",properties:{field:{type:"string",enum:PROPOSABLE},value:{type:"string"},reason:{type:"string",description:"One short sentence on why, citing the card."}},required:["field","value","reason"]},
+    execute:inp=>{const field=String(inp.field||"");if(!PROPOSABLE.includes(field))throw new Error("Field not allowed.");const value=checkValue(field,inp.value);
+      const old=dealVal(S.deals[id],field);if(value===old)return"No change: that is already the value.";
+      ASK?.props.push({pid:newId("p"),t:"field",field,value,old,reason:String(inp.reason||"")});drawProps();return"proposed"}},
+  {name:"add_item",description:"Propose adding a to-do (kind 'todo') or a 'waiting on' item (kind 'outstanding', someone else owes something) to this deal. Shown to the person to Confirm or Cancel. Returns 'proposed' or an error.",
+    inputSchema:{type:"object",properties:{kind:{type:"string",enum:["todo","outstanding"]},text:{type:"string"},owner:{type:"string",description:"Who does it, e.g. Danny, Zevi (gunnercooke), office."},due:{type:"string",description:"YYYY-MM-DD or blank"}},required:["kind","text"]},
+    execute:inp=>{const kind=inp.kind==="outstanding"?"outstanding":"todo";const text=String(inp.text||"").trim();if(!text)throw new Error("Text is required.");
+      const due=String(inp.due||"").trim();if(!isDate(due))throw new Error("due must be YYYY-MM-DD or blank.");
+      ASK?.props.push({pid:newId("p"),t:"item",kind,text,owner:String(inp.owner||"").trim(),due});drawProps();return"proposed"}}]}
+async function runAsk(){const q=$("#a-q").value.trim();if(!q||!ASK||ASK.busy)return;const{id}=ASK;const ans=$("#a-ans"),m=$("#a-msg"),go=$("#a-go"),stop=$("#a-stop");
+  ASK.busy=true;go.disabled=true;stop.hidden=false;ans.hidden=false;ans.textContent="Thinking…";m.textContent="";dlgCtl=new AbortController();
+  let lim=null;try{lim=await S.sample.limits()}catch(e){}
+  const withTools=!!lim?.tools;
+  const input=withTools?`${ASK_RULES}\n\nQuestion: ${q}`:`${ASK_RULES}\n(You cannot propose changes in this view; just answer.)\n\nDeal card JSON:\n${cardData(id)}\n\nQuestion: ${q}`;
+  try{const r=await S.sample(input,{signal:dlgCtl.signal,...(withTools?{tools:proposeTools(id)}:{cache:false}),onText:({text})=>{if(ASK)ans.textContent=text}});
+    if(r.truncated)m.textContent="The answer was cut short. Ask for less at a time."}
+  catch(e){if(!ASK)return;ans.textContent=e.text||"";
+    const c=e?.code;if(c==="not_granted"||c==="sampling_disabled"||c==="not_declared"||c==="capability_disabled"||c==="capability_removed"){S.sample=null;m.textContent="Ask Claude isn’t allowed in this view.";render()}
+    else if(c!=="cancelled")m.textContent={rate_limited:"Too many questions just now. Try again in a minute.",session_expired:"Sign in to claude.ai again.",refused:"Claude couldn’t answer that. Try rewording it.",empty_completion:"No answer came back. Try a simpler question.",prompt_too_large:"This card is too big to send. Ask about one part of it."}[c]||"Claude didn’t answer. Try again."}
+  finally{if(ASK){ASK.busy=false;go.disabled=false;stop.hidden=true;dlgCtl=null}}}
+function drawProps(){const box=$("#a-props");if(!box||!ASK)return;const ps=ASK.props.filter(p=>p.state!=="cancelled");
+  if(!ps.length){box.innerHTML="";return}
+  box.innerHTML=`<h3>Proposed changes <span class="n">${ps.filter(p=>!p.state).length} waiting</span></h3>${S.canEdit?"":`<div class="msg" style="margin-bottom:6px">Only Editors can confirm changes. Use Send to Claude to ask for them instead.</div>`}<ul class="props">${ps.map(p=>`<li>
+    <span>${p.t==="field"?`<b>${esc(FIELD_LBL[p.field])}</b>: “${esc(show(p.old))}” → “${esc(show(p.value))}”`:`<b>Add ${p.kind==="outstanding"?"waiting on":"to-do"}</b>: ${esc(p.text)}${p.owner?` (${esc(p.owner)})`:""}${p.due?`, due ${esc(fmtD(p.due))}`:""}`}</span>
+    ${p.reason?`<span class="why">${esc(p.reason)}</span>`:""}${p.warn?`<span class="warn">${esc(p.warn)}</span>`:""}
+    ${p.state==="done"?`<span class="msg">Saved and cited.</span>`:p.state==="busy"?`<span class="msg">Saving…</span>`:`<span class="foot2"><button type="button" class="btn primary" data-ok="${p.pid}"${S.canEdit?"":" disabled"}>Confirm</button><button type="button" class="btn" data-no="${p.pid}">Cancel</button>${p.err?`<span class="msg">${esc(p.err)}</span>`:""}</span>`}</li>`).join("")}</ul>`;
+  box.querySelectorAll("[data-no]").forEach(b=>b.onclick=()=>{const p=ASK.props.find(x=>x.pid===b.dataset.no);if(p)p.state="cancelled";drawProps()});
+  box.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>confirmProp(b.dataset.ok))}
+async function confirmProp(pid){if(!ASK||!S.canEdit)return;const p=ASK.props.find(x=>x.pid===pid);if(!p||p.state)return;const id=ASK.id;
+  p.state="busy";p.err="";drawProps();
+  try{const fd=await freshDoc("deals/"+id);if(!fd)throw{message:"this deal no longer exists."};
+    if(p.t==="field"){const cur=dealVal(fd,p.field);
+      if(cur!==p.old){p.warn=`Changed since Claude read it: ${FIELD_LBL[p.field]} is now “${show(cur)}”. Confirm again to replace it.`;p.old=cur;p.state=undefined;drawProps();return}
+      await saveField(id,p.field,p.value,fd)}
+    else await addItem(id,p);
+    p.state="done";p.warn=""}
+  catch(e){p.state=undefined;p.err="Not saved: "+dbErr(e)}
+  drawProps()}
+
+/* ---------- 4. Draft email (Outlook Drafts only, never sends) ---------- */
+const EMAIL_RULES=`Write ONE email for Danny Moore (danny@lrs.london), a UK property investor, about the property on this deal card. Danny's rules:
+- One email per matter: this property and this one purpose, to one person or firm. If the purpose covers two matters or two people, write only the first and add a warning naming the rest.
+- Subject: the full property address exactly as on the card: house number, street, town, borough or district and full postcode. Never "Offer", "Re:", "RE:" or a shortened address.
+- Greeting: "Hi <first name>," when the recipient's first name is known from the card or the purpose; otherwise "Hi,".
+- Tone: short, plain, polite UK English sentences. Get to the point in the first line. No headings, no waffle.
+- Sign off with "Kind regards," and then "Danny" on its own line. Nothing after it: no phone number, no mobile, no signature block.
+- Never mention AI, Claude, assistants, automation, drafts or scheduling.
+- No money figures of any kind (offers, prices, ceilings, reserves, loans, fees, commissions). Never quote an earlier offer or a range. If the purpose needs a figure, write [figure] for Danny to fill in and add a warning.
+- Never write to Bruce Wilson, or to anyone the card marks never_email. Anyone with a go_via is never written to directly: if the purpose is for them, return an empty "to" and a warning saying to write to the go_via person instead. Anyone marked do_not_contact: add a warning.
+- Use an email address only if it appears in the To box, the purpose or the card. Otherwise leave "to" empty and add a warning.
+- Facts only from the card. If something isn't on the card, ask the question rather than assume.
+- The page puts this into the existing email chain with that person when there is one, so write the body to read well as a reply on that chain. Body only: no subject line and no quoted earlier email.
+Reply with only JSON: {"to":["name@example.com"],"subject":"…","body":"plain text with blank lines between paragraphs","warnings":["…"]}`;
+/* Who a draft would reach, checked against the people list: any To address on a flagged person's row, or a greeting naming one.
+   Never email / go via X: hard block. Do not chase only: a warning the sender must press through (these people are still emailed, e.g. Zevi, David). */
+const BRUCE={key:"bruce wilson",name:"Bruce Wilson",never_email:true};
+function flaggedIn(to,body){const hit=[];const add=p=>{if(p&&(p.never_email||p.go_via||p.do_not_chase)&&!hit.includes(p))hit.push(p)};
+  to.forEach(a=>{const l=String(a).toLowerCase();if((/bruce/.test(l)&&/wilson/.test(l))||/^bruce[._-]?w/.test(l))add(DIR["bruce wilson"]||BRUCE);add(DIR[EMAIL[l]])});
+  const g=(String(body||"").match(/^\s*(?:hi|dear|hello)\s+([^,\n]+)/i)||[])[1];
+  if(g){const gl=g.trim().toLowerCase();if(/^bruce\b/.test(gl))add(DIR["bruce wilson"]||BRUCE);
+    Object.values(DIR).forEach(p=>{if(!p?.name||!(p.never_email||p.go_via||p.do_not_chase))return;const nl=p.name.toLowerCase();
+      if(gl===nl||gl.startsWith(nl+" ")||(nl.includes(" ")&&gl===nl.split(" ")[0]&&FIRST[gl]===p.key))add(p)})}
+  return hit}
+const hardMsg=p=>p.never_email?`Not created: ${p.name} is never emailed.`:`Not created: ${p.name} goes via ${p.go_via}, never direct. Draft it to ${p.go_via} instead.`;
+function dealFlags(d){return Object.values(d.people||{}).map(v=>DIR[keyFor(String(v).replace(/\(.*?\)/g,"").split(",")[0].split(/\s+and\s+|\s*\/\s*/)[0])]).filter(p=>p&&flagLbl(p))}
+function openDraft(id){if(!S.mcp)return;const d=S.deals[id];
+  const fl=dealFlags(d);
+  openDlg("Draft email: "+addr(d),`${d.flags?.do_not_contact?`<div class="warn">This deal is flagged “Do not contact”. Check before drafting.</div>`:""}${fl.map(p=>`<div class="warn">${esc(p.name)}: ${esc(flagLbl(p))}.${p.never_email?" No draft can go to them.":p.go_via?" Drafts to them are blocked.":" Check before drafting."}</div>`).join("")}
+    <label class="f">What’s the email for?<textarea id="m-why" placeholder="e.g. Ask Zevi when he expects the TR1 back."></textarea></label>
+    <label class="f">To (optional)<input type="email" id="m-to" placeholder="name@firm.co.uk" multiple></label>
+    <div class="foot2"><button type="button" class="btn primary" id="m-write">Write the draft</button><button type="button" class="btn" id="m-stop" hidden>Stop</button><span class="msg" id="m-msg" role="status">Goes to your own Outlook Drafts. It is never sent from here.</span></div>
+    <div id="m-out" hidden><fieldset><legend>Check it, then put it in Drafts</legend>
+      <label class="f">To<input type="text" id="m-oto"></label><label class="f">Subject (set to the full property address)<input type="text" id="m-sub" readonly></label>
+      <label class="f">Body<textarea id="m-body" style="min-height:12em"></textarea></label><div id="m-warn"></div>
+      <div class="foot2"><button type="button" class="btn primary" id="m-make">Put in my Outlook Drafts, in the chain</button><span class="msg" id="m-done" role="status"></span></div></fieldset></div>`);
+  $("#m-write").onclick=()=>writeDraft(id);$("#m-stop").onclick=()=>dlgCtl?.abort();$("#m-make").onclick=()=>makeDraft(id)}
+async function writeDraft(id){const why=$("#m-why").value.trim(),to=$("#m-to").value.trim(),m=$("#m-msg"),b=$("#m-write"),st=$("#m-stop");
+  if(!why){m.textContent="Say what the email is for.";return}
+  if(!S.sample){m.textContent="Writing needs Claude, which isn’t allowed in this view. Write it in Outlook instead.";return}
+  b.disabled=true;st.hidden=false;m.textContent="Writing…";dlgCtl=new AbortController();
+  try{const r=await S.sample.json(`${EMAIL_RULES}\n\nDeal card JSON:\n${cardData(id)}\n\nTo box: ${to||"(empty)"}\nPurpose: ${why}`,{signal:dlgCtl.signal,cache:false});
+    const toL=arr(r?.to).map(String).filter(a=>/@/.test(a));$("#m-oto").value=toL.join(", ");$("#m-sub").value=fullSubject(S.deals[id],[]);$("#m-body").value=String(r?.body||"");
+    const w=arr(r?.warnings).map(String).filter(Boolean);$("#m-warn").innerHTML=w.length?`<div class="warn">${w.map(esc).join("<br>")}</div>`:"";
+    $("#m-out").hidden=false;m.textContent="Check the draft below."}
+  catch(e){const c=e?.code;if(c!=="cancelled")m.textContent=c==="not_granted"?"Claude isn’t allowed for this page. Allow it from the page’s Permissions menu.":c==="invalid_json"?"The draft came back garbled. Try again.":c==="rate_limited"?"Too many requests just now. Try again in a minute.":"Couldn’t write the draft. Try again."}
+  finally{b.disabled=false;st.hidden=true;dlgCtl=null}}
+const MCP_COPY={needs_reauth:"Reconnect Microsoft 365 in claude.ai Settings → Connectors, then try again.",server_not_connected:"Add Microsoft 365 in claude.ai Settings → Connectors to use this.",
+  selection_required:"Pick which Microsoft 365 connection to use when claude.ai asks, then try again.",not_in_manifest:"Microsoft 365 isn’t allowed for this page. Allow it from the page’s Permissions menu.",
+  not_granted:"Microsoft 365 isn’t available in this view.",blocked_by_policy:"Your organisation blocks this Outlook tool.",approval_required:"Creating the draft needs your approval. Press the button again and allow it.",
+  server_unavailable:"Outlook didn’t answer. Check your Drafts folder before trying again: the draft may already be there.",upstream_error:"Outlook didn’t answer. Check your Drafts folder before trying again: the draft may already be there."};
+/* threading, per danny-property-email-standards: newest email with that person on this property (Inbox and Sent),
+   reply-all draft on it, then To fixed to the person and the subject set to the full address with postcode.
+   A fresh draft only when no such email exists, and the card says so. */
+const M365="Microsoft 365";
+function mcpItems(res){const out=[];arr(res?.content).forEach(c=>{if(c?.type!=="text"||!c.text)return;try{const j=JSON.parse(c.text);(Array.isArray(j)?j:[j]).forEach(x=>out.push(x))}catch(e){}});
+  if(!out.length&&res?.payload&&typeof res.payload==="object")(Array.isArray(res.payload)?res.payload:[res.payload]).forEach(x=>out.push(x));return out}
+const mcpText=res=>[...arr(res?.content).map(c=>c?.text||""),typeof res?.payload==="string"?res.payload:""].join("\n");
+const field=(t,k)=>(String(t).match(new RegExp("(?:^|\\n)\\s*"+k+":\\s*(\\S+)"))||[])[1]||"";
+const pcNorm=s=>String(s||"").replace(/\s+/g,"").toUpperCase();
+const stripRe=s=>String(s||"").replace(/^\s*((re|fw|fwd)\s*:\s*)+/i,"").trim();
+function streetOf(d){const first=String(addr(d)).split(",")[0];return first.replace(/^\s*((flat|unit|apartment|apt)\s+)?[\w\/-]*\d[\w\/-]*\s+/i,"").replace(/^\s*\d+\w*\s+/,"").trim()}
+function onProperty(m,d){const pc=pcNorm(pcode(d)||(addr(d).match(/[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}/i)||[])[0]),st=streetOf(d).toLowerCase();
+  const hay=(m.subject||"")+" "+(m.summary||"");return(pc&&pcNorm(hay).includes(pc))||(st.length>3&&hay.toLowerCase().includes(st))}
+async function findThread(person,d){const st=streetOf(d),pc=pcode(d);const qs=[st.length>3?`"${st}"`:"",pc?`"${pc}"`:""].filter(Boolean);
+  const seen={},hits=[];
+  for(const q of qs){for(const k of ["recipient","sender"]){const r=await S.mcp.callTool(M365,"outlook_email_search",{query:q,[k]:person,limit:25},{cache:false});
+      mcpItems(r).forEach(m=>{if(m&&m.id&&!seen[m.id]&&onProperty(m,d)){seen[m.id]=1;hits.push(m)}})}
+    if(hits.length)break}
+  hits.sort((a,b)=>String(b.receivedDateTime||b.sentDateTime||"").localeCompare(String(a.receivedDateTime||a.sentDateTime||"")));
+  return{newest:hits[0]||null,all:hits}}
+function fullSubject(d,hits){const pc=pcNorm(pcode(d));let best=String(addr(d)).trim();
+  if(pc&&!pcNorm(best).includes(pc))best+=", "+pcode(d);
+  hits.map(h=>stripRe(h.subject)).filter(s=>pc&&pcNorm(s).includes(pc)).forEach(s=>{if(s.replace(/[\s,]/g,"").length>best.replace(/[\s,]/g,"").length)best=s});
+  /* always a comma before the postcode at the end, whichever subject won */
+  return best.replace(/,?\s*([A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2})\s*$/i,", $1").replace(/^,\s*/,"")}
+async function makeDraft(id){const b=$("#m-make"),m=$("#m-done");const d=S.deals[id];
+  const to=$("#m-oto").value.split(/[,;\s]+/).map(s=>s.trim()).filter(Boolean),body=$("#m-body").value;
+  if(!to.length){m.textContent="Add the person’s email address in To, so the draft can go in your chain with them.";return}
+  if(to.some(a=>!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a))){m.textContent="One of the To addresses isn’t an email address.";return}
+  const fl=flaggedIn(to,body),hard=fl.find(p=>p.never_email||p.go_via);
+  if(hard){m.textContent=hardMsg(hard);return}
+  const soft=fl.find(p=>p.do_not_chase),ok=soft&&b.dataset.okFor===soft.key;
+  if(soft&&!ok){b.dataset.okFor=soft.key;m.textContent=`${soft.name} is marked do not chase${soft.dnc_reason?": "+soft.dnc_reason:""}. Press again to create the draft anyway.`;return}
+  delete b.dataset.okFor;
+  if(!body.trim()){m.textContent="The body is empty.";return}
+  if(/\b(AI|Claude|assistant|automat\w*|chatbot)\b/i.test(body)){m.textContent="Take out any mention of AI, Claude, assistants or automation first.";return}
+  b.disabled=true;m.textContent="Looking for your email chain with "+to[0]+"…";
+  let th;try{th=await findThread(to[0],d)}
+  catch(e){b.disabled=false;m.textContent="Couldn’t search your mailbox, so nothing was created. "+(e?.code==="tool_error"?"Outlook said: "+(e.message||""):MCP_COPY[e?.code]||"");return}
+  const subject=fullSubject(d,th.all);$("#m-sub").value=subject;
+  let draftId="",link="",how="",fixNote="";
+  try{if(th.newest){m.textContent="Putting a reply in that chain…";
+      const r=await S.mcp.callTool(M365,"outlook_create_reply_all_draft",{messageId:th.newest.id,body,bodyType:"text"});const t=mcpText(r);
+      draftId=field(t,"id")||(r?.payload?.id??"");link=field(t,"webLink")||(r?.payload?.webLink??"");
+      const when=fmt(th.newest.receivedDateTime||th.newest.sentDateTime),from=/danny@lrs\.london|^\/O=/i.test(th.newest.sender||"")?"you":(th.newest.senderName||th.newest.sender||"them");
+      how=`Reply in your chain “${th.newest.subject||""}” (from ${from}, ${when})`;
+      if(/inline images/i.test(t))fixNote+=" It quotes an email with a logo, so send it from Outlook itself.";
+      if(draftId){try{await S.mcp.callTool(M365,"outlook_update_draft",{messageId:draftId,to,subject})}
+        catch(e){fixNote=" To and subject could not be fixed, so check both before sending."}}
+      else fixNote=" Couldn’t read the new draft’s id, so To and subject were not fixed. Check both before sending."}
+    else{m.textContent="No earlier email found. Making a new draft…";
+      const r=await S.mcp.callTool(M365,"outlook_create_draft",{to,subject,body,bodyType:"text"});const t=mcpText(r);
+      draftId=field(t,"id");link=field(t,"webLink")||(r?.payload?.webLink??"");
+      how=`New email, not a reply: there is no earlier email with ${to[0]} about this property`}}
+  catch(e){b.disabled=false;m.textContent=(e?.code==="tool_error"?"Outlook refused the draft: "+(e.message||""):MCP_COPY[e?.code]||"Couldn’t create the draft.")+" Check your Drafts folder before trying again.";return}
+  m.innerHTML=`<b>Draft in your Outlook Drafts. Nothing was sent.</b> ${esc(how)}. To: ${esc(to.join(", "))}. Subject: “${esc(subject)}”.${esc(fixNote)}${link?` <a href="${esc(link)}" target="_blank" rel="noopener" style="color:var(--ink)">Open it</a>`:""}`;
+  const text=`Draft created: “${subject}” to ${to.join(", ")}. ${how}.`;const at=nowIso();
+  try{if(S.canEdit){const sid=newId("od");
+      await S.db.collection("sources").doc(sid).set({kind:"outlook_draft",deal_id:id,subject,to:to.join(", "),user_id:S.uid||"",at,url:link,
+        reply_to:th.newest?{subject:th.newest.subject||"",sender:th.newest.sender||"",at:th.newest.receivedDateTime||th.newest.sentDateTime||"",url:th.newest.webLink||""}:null,
+        gist:(th.newest?"Reply draft in the chain. ":"New email, no earlier chain. ")+"In the creator’s own Outlook Drafts. Not sent."});
+      await S.db.collection("items").doc(newId("it-dr")).set({deal_id:id,kind:"action",text,at,source_ids:[sid],added_by:S.uid||"",import_run:"page"})}
+    else await S.db.collection("notes").doc(newId("nt-dr")).set({deal_id:id,kind:"draft_log",text,at,by:S.uid||""});
+    m.innerHTML+=" Logged on the timeline."}
+  catch(e){m.innerHTML+=" (Couldn’t log it on the timeline: "+esc(dbErr(e))+")"}}
+
+/* ---------- 5. Send to Claude ---------- */
+function openReq(id){if(!S.db||!S.uid)return;const open=dealRequests(id).filter(r=>r.status==="open");
+  openDlg("Send to Claude: "+addr(S.deals[id]),`<label class="f">What should Claude do on this deal?<textarea id="r-t" placeholder="e.g. Chase Zevi for the TR1. Or: check whether the BC certificate has come in."></textarea></label>
+    <div class="msg">Claude works through open requests on its next tracker run, under the normal rules (email rules, Shabbos, never emailing Bruce Wilson), then writes back what it did.</div>
+    ${open.length?`<div class="msg">Already open on this deal: ${open.map(r=>"“"+esc(r.text)+"”").join("; ")}</div>`:""}
+    <div class="foot2"><button type="button" class="btn primary" id="r-go">Send</button><span class="msg" id="r-msg" role="status"></span></div>`);
+  $("#r-go").onclick=async()=>{const t=$("#r-t").value.trim(),m=$("#r-msg"),b=$("#r-go");if(!t){m.textContent="Write the request first.";return}
+    b.disabled=true;m.textContent="Sending…";
+    try{await S.db.collection("requests").doc(newId("rq")).set({deal_id:id,text:t,user_id:S.uid,by:S.uid,at:nowIso(),status:"open",result:""});m.textContent="Sent. It shows on the card until Claude marks it done.";setTimeout(closeDlg,900)}
+    catch(e){b.disabled=false;m.textContent="Couldn’t send: "+(e?.code==="invalid_argument"?"you need Contributor access or above to send requests.":dbErr(e))}}}
+
+
+/* ================= v5 (9 Nov 2026): resolve conflicts, per-deal chat =================
+   Conflicts: each open conflict shows a suggested answer (your decision > email > sheet > page data > project export,
+   then newest, then most sources) and a Resolve button. Resolving settles the conflict with a cited tracker_edit, logs
+   "Your decision" on the timeline and, for stage / status / company / completion date, updates the card too.
+   Chat: one thread per deal in the "chat" collection. Each reply sends only this deal's card (via get_deal) and the thread
+   since the last "New chat", so every property is its own short conversation. Changes are proposed and confirmed;
+   emails and chases go to the requests collection for project Claude. */
+const SRC_RANK={danny:0,tracker_edit:0,email:1,outlook_draft:1,spreadsheet:2,register:2,page_db:3,project_export:4};
+function valueScore(x){const ids=arr(x.source_ids||x.source_id);const ss=ids.map(src).filter(Boolean);
+  const rank=ss.length?Math.min(...ss.map(s=>s.kind==="tracker_edit"&&!S.sources[s.id]?.decision?1:(SRC_RANK[s.kind]??5))):6;
+  const newest=ss.map(s=>s.at||"").sort().pop()||"";return{rank,newest,count:ids.length,ss}}
+const RANK_LBL=["your decision","an email","your sheet","page data","the project export","another source","no source"];
+function suggestFor(c){const vs=arr(c.values);if(!vs.length)return null;
+  const sc=vs.map((x,i)=>({i,...valueScore(x)}));
+  sc.sort((a,b)=>a.rank-b.rank||b.newest.localeCompare(a.newest)||b.count-a.count);
+  const best=sc[0],next=sc[1];let why=`Comes from ${RANK_LBL[best.rank]}`;
+  if(next&&next.rank===best.rank){if(best.newest&&best.newest!==next.newest)why+=`, and it is the newer (${fmtD(best.newest)})`;else if(best.count>next.count)why+=`, backed by more sources (${best.count})`;else why+=". Both sides are equally strong, so check before choosing"}
+  else if(next)why+=`, which outranks ${RANK_LBL[next.rank]}`;
+  return{i:best.i,why:why+".",weak:!next||next.rank!==best.rank?false:best.newest===next.newest&&best.count===next.count}}
+/* what a resolution can also change on the card */
+function applyKind(c){const f=String(c.field||"").toLowerCase();
+  if(/\bstage\b/.test(f))return"stage";if(/^status$|\bdeal status\b/.test(f))return"status";
+  if(/company|buyer entity|purchaser/.test(f))return"company";if(/completion/.test(f))return"completion_date";return""}
+function guessStage(t){t=String(t||"").toLowerCase();const m=STAGES.find(s=>t.includes(s.name.toLowerCase()))||STAGES.find(s=>t.includes(s.id));
+  if(m)return m.id;if(/exchang/.test(t))return"exchanged";if(/agreed/.test(t))return"agreed";if(/offer/.test(t))return"offer";if(/complet/.test(t))return"completed";if(/legal|solicitor/.test(t))return"legals";return""}
+const guessCompany=t=>String(t||"").replace(/\s*\(.*$/,"").trim();
+function guessDate(t){const m=String(t||"").match(/(\d{4}-\d\d-\d\d)/);if(m)return m[1];const d=new Date(String(t||"").replace(/\(.*$/,""));return isNaN(d)?"":d.toISOString().slice(0,10)}
+function applyInput(c,kind,val){const id="ap-"+esc(c.id);
+  if(kind==="stage")return`<label class="f">Also set the stage to <select id="${id}"><option value="">Leave the stage as it is</option>${STAGES.map(s=>`<option value="${esc(s.id)}"${s.id===guessStage(val)?" selected":""}>${esc(s.name)}</option>`).join("")}</select></label>`;
+  if(kind==="status")return`<label class="f">Also set the status to <select id="${id}"><option value="">Leave the status as it is</option>${Object.entries(STATUS).map(([k,n])=>`<option value="${k}"${String(val).toLowerCase().includes(n.toLowerCase())?" selected":""}>${esc(n)}</option>`).join("")}</select></label>`;
+  if(kind==="company")return`<label class="f">Also set the company on the card to <input type="text" id="${id}" value="${esc(guessCompany(val))}" placeholder="Leave blank to keep it as it is"></label>`;
+  if(kind==="completion_date")return`<label class="f">Also set the completion date to <input type="date" id="${id}" value="${esc(guessDate(val))}"></label>`;
+  return""}
+function renderConflicts(){const v=$("#view");const q=S.q.trim();
+  const cs=Object.values(S.conflicts).filter(c=>c.status!=="settled").filter(c=>{const d=S.deals[c.deal_id];return match(((d?hay(d):"")+" "+(c.field||"")+" "+arr(c.values).map(x=>x.value).join(" ")).toLowerCase(),q)})
+    .sort((a,b)=>String(a.due||"9").localeCompare(String(b.due||"9"))||String(b.opened_at||"").localeCompare(String(a.opened_at||"")));
+  if(!cs.length){v.innerHTML=`<div class="empty">${S.loaded?"No open conflicts. When two sources disagree, both values show here with a suggested answer.":"Loading…"}</div>`;return}
+  const C=citer();
+  v.innerHTML=`<section class="card"><div class="gh"><b>Open conflicts</b><span class="f">Each has a suggested answer: your decision wins, then the newest email, your sheet, page data, and last a project export. Pick one and press Resolve.${S.canEdit?"":" Only Editors can resolve."}</span><span class="n">${cs.length}</span></div>
+   ${cs.map(c=>{const d=S.deals[c.deal_id];const sg=suggestFor(c);const kind=applyKind(c);
+     return`<div class="ln cf" data-cf="${esc(c.id)}"><span><b>${esc(c.field)}</b>${c.due?` <span class="pill s-at_risk">decide by ${esc(fmtD(c.due))}</span>`:""}${c.note?` <span class="msg">${esc(c.note)}</span>`:""}</span><span class="r">${esc(fmtD(c.opened_at))}</span>
+     <div class="cfopts" role="radiogroup" aria-label="Answer for ${esc(c.field)}">${arr(c.values).map((x,k)=>{const ids=arr(x.source_ids||x.source_id);const s=src(ids[0]);const isS=sg&&sg.i===k;
+       return`<label class="cfo${isS?" sug":""}"><input type="radio" name="cfr-${esc(c.id)}" value="${k}"${isS?" checked":""}${S.canEdit?"":" disabled"}><span>${isS?`<span class="pill s-moving">Suggested</span> `:""}${esc(x.value)}${C.cites(ids)} <span class="msg">${esc(s?s.kindLbl+(s.at?", "+fmtD(s.at):""):"no source")}</span></span></label>`}).join("")}
+       <label class="cfo"><input type="radio" name="cfr-${esc(c.id)}" value="other"${S.canEdit?"":" disabled"}><span>Something else: <input type="text" class="cfother" placeholder="Your answer" aria-label="Your own answer"${S.canEdit?"":" disabled"}></span></label></div>
+     ${sg?`<div class="cfwhy">${sg.weak?"No clear winner. ":""}Why the suggestion: ${esc(sg.why)}</div>`:""}
+     ${S.canEdit?`<div class="cfapply">${kind?applyInput(c,kind,sg?arr(c.values)[sg.i]?.value:""):""}</div>
+     <div class="foot2"><button type="button" class="btn primary" data-resolve="${esc(c.id)}">Resolve</button><span class="msg" role="status"></span></div>`:""}
+     <span class="tm">${d?dealBtn(d):esc(c.deal_id||c.property_id||"")}${d?`<span>${esc(stageName(d.stage))}</span>`:""}</span></div>`}).join("")}</section>`;
+  wireDealLinks(v);wireCites(v);
+  v.querySelectorAll(".cf").forEach(row=>{const c=S.conflicts[row.dataset.cf];const kind=applyKind(c);
+    row.querySelectorAll(`input[type=radio]`).forEach(r=>r.onchange=()=>{if(!kind)return;const val=r.value==="other"?row.querySelector(".cfother").value:arr(c.values)[+r.value]?.value;
+      const ap=row.querySelector(".cfapply");if(ap)ap.innerHTML=applyInput(c,kind,val)});
+    row.querySelector(".cfother")?.addEventListener("focus",()=>{const o=row.querySelector('input[value="other"]');if(o&&!o.checked){o.checked=true;o.dispatchEvent(new Event("change"))}})});
+  v.querySelectorAll("[data-resolve]").forEach(b=>b.onclick=()=>resolveConflict(b.dataset.resolve,b))}
+async function resolveConflict(cid,btn){if(!S.canEdit||!S.db)return;const row=btn.closest(".cf"),m=row.querySelector(".foot2 .msg");
+  const pick=row.querySelector(`input[name="cfr-${CSS.escape(cid)}"]:checked`);if(!pick){m.textContent="Pick an answer first.";return}
+  const c=S.conflicts[cid];let value=pick.value==="other"?row.querySelector(".cfother").value.trim():arr(c.values)[+pick.value]?.value;
+  if(!value){m.textContent="Type your answer first.";return}
+  const kind=applyKind(c),apEl=row.querySelector("#ap-"+CSS.escape(cid)),apVal=apEl?String(apEl.value||"").trim():"";
+  btn.disabled=true;m.textContent="Saving…";
+  try{const fc=await freshDoc("conflicts/"+cid);if(!fc||fc.status==="settled"){m.textContent="Someone has already resolved this one.";return}
+    const sid=await citedWrite({deal_id:c.deal_id,field:"Conflict settled: "+(c.field||""),old_value:"open",new_value:value,col:"conflicts",doc_id:cid,
+      patch:(sid,at)=>({status:"settled",settled_value:value,settled_at:at,settled_by:S.uid||"",settled_source_id:sid,updated_at:at})});
+    const d=c.deal_id&&S.deals[c.deal_id];const notes=[];
+    if(d){await S.db.collection("items").doc(newId("it-dec")).set({deal_id:d.id,kind:"activity",text:`Your decision on ${c.field}: ${value}`,at:nowIso(),source_ids:[sid],added_by:S.uid||"",import_run:"page"});
+      if(apVal){const fd=await freshDoc("deals/"+d.id);
+        if(kind==="stage"||kind==="status"){if(dealVal(fd,kind)!==apVal){await saveField(d.id,kind,checkValue(kind,apVal),fd);notes.push((kind==="stage"?"stage set to ":"status set to ")+show(apVal))}}
+        else if(kind==="completion_date"){checkValue(kind,apVal);if(dealVal(fd,kind)!==apVal){await saveField(d.id,kind,apVal,fd);notes.push("completion date set to "+fmtD(apVal))}}
+        else if(kind==="company"&&(fd.company||"")!==apVal){await citedWrite({deal_id:d.id,field:"Company",old_value:fd.company||"",new_value:apVal,col:"deals",doc_id:d.id,patch:(s,at)=>({company:apVal,updated_at:at,field_sources:{...(fd.field_sources||{}),company:[s]}})});
+          const pid=d.property_id;if(pid){const fp=await freshDoc("properties/"+pid);if(fp&&fp.company&&fp.company!==apVal)await citedWrite({deal_id:d.id,field:"Property company",old_value:fp.company,new_value:apVal,col:"properties",doc_id:pid,patch:(s,at)=>({company:apVal,updated_at:at})})}
+          notes.push("company set to "+apVal)}}}
+    m.textContent="Resolved"+(notes.length?", and "+notes.join(", "):"")+"."}
+  catch(e){btn.disabled=false;m.textContent="Not saved: "+dbErr(e)}}
+
+/* ---------- per-deal chat ---------- */
+S.chat={};
+const CHAT_RULES=`You are Claude, chatting with Danny Moore's team about ONE property deal on the Deal Cycle Tracker. Call get_deal for the card before answering anything factual. Reply in UK English, short plain sentences, answer first, no headings. Never invent facts, dates or names. Do not volunteer money figures in your replies (the team can read this chat), but when Danny gives a figure in an instruction (an offer, a max, a price), carry it exactly into the send_to_claude task.
+When the message gives new facts or asks for a change, call propose_update (one per field) or add_item. Nothing is saved until a person taps Confirm, so say "I've proposed…". Lost, rescind, unwind and backward stage moves are Danny's decision.
+You cannot send emails or contact anyone. For an email, chase, call or any task outside this page, call send_to_claude once per task (who, and what it must achieve); project Claude does it on its next run under Danny's email rules. Never anything to Bruce Wilson.
+How to reply: Danny goes through his properties one at a time and does not look back. Do not tell him what you did or proposed: the Confirm buttons and the Sent line already show that. If the instruction is clear, act and reply with one word, "Noted." If you need something from him, ask the question straight away, one question at a time, so he can answer before moving on. Anything he must come back to later (a decision he is putting off, an answer only he can give that he has not given, a date to revisit, something waiting on a reply he must act on) goes on his come-back list with add_come_back, written so it makes sense on its own.`;
+const chatRows=id=>Object.values(S.chat).filter(r=>r.deal_id===id).sort((a,b)=>String(a.at||"").localeCompare(String(b.at||"")));
+function chatContext(id){const rows=chatRows(id);let k=-1;rows.forEach((r,i)=>{if(r.kind==="reset")k=i});return rows.slice(k+1).filter(r=>r.kind!=="reset")}
+function chatTools(id,props){return[
+  {name:"get_deal",description:"Returns this deal card as JSON (stage, status, where it is, next step, to-dos, conflicts, facts, recent activity, valid stage_ids and status_ids). No private figures.",execute:()=>cardData(id)},
+  {name:"propose_update",description:"Propose a change to one field of this deal: stage (stage id), status (status id), headline, completion_date (YYYY-MM-DD or blank), next_step_text, next_step_owner, next_step_due (YYYY-MM-DD). Shown with Confirm / Cancel; nothing saves until confirmed.",
+    inputSchema:{type:"object",properties:{field:{type:"string",enum:PROPOSABLE},value:{type:"string"},reason:{type:"string"}},required:["field","value"]},
+    execute:inp=>{const field=String(inp.field||"");if(!PROPOSABLE.includes(field))throw new Error("Field not allowed.");const value=checkValue(field,inp.value);
+      const old=dealVal(S.deals[id],field);if(value===old)return"No change: already that value.";props.push({pid:newId("p"),t:"field",field,value,old,reason:String(inp.reason||"")});return"proposed"}},
+  {name:"add_item",description:"Propose a to-do (kind 'todo') or a 'waiting on' item (kind 'outstanding'). Shown with Confirm / Cancel.",
+    inputSchema:{type:"object",properties:{kind:{type:"string",enum:["todo","outstanding"]},text:{type:"string"},owner:{type:"string"},due:{type:"string"}},required:["kind","text"]},
+    execute:inp=>{const text=String(inp.text||"").trim();if(!text)throw new Error("Text is required.");const due=String(inp.due||"").trim();if(!isDate(due))throw new Error("due must be YYYY-MM-DD or blank.");
+      props.push({pid:newId("p"),t:"item",kind:inp.kind==="outstanding"?"outstanding":"todo",text,owner:String(inp.owner||"").trim(),due});return"proposed"}},
+  {name:"add_come_back",description:"Put an item on Danny's come-back list, which he works through after going through all his properties. Use for open questions for him, decisions he is putting off, and anything to revisit. Saved straight away. Returns 'added'.",
+    inputSchema:{type:"object",properties:{text:{type:"string",description:"What to come back to, standalone, no figures."},question:{type:"boolean",description:"True if it is a question Danny must answer."},when:{type:"string",description:"YYYY-MM-DD if it should be looked at on a date, else blank."}},required:["text"]},
+    execute:async inp=>{const t=String(inp.text||"").trim();if(!t)throw new Error("Say what to come back to.");const when=String(inp.when||"").trim();if(!isDate(when))throw new Error("when must be YYYY-MM-DD or blank.");
+      await S.db.collection("notes").doc(newId("nt-cb")).set({deal_id:id,kind:"come_back",text:t,question:!!inp.question,when,at:nowIso(),by:S.uid||"",done:false});
+      props.push({pid:newId("p"),t:"cb",text:t,state:"done"});return"added"}},
+  {name:"send_to_claude",description:"Send a task (email, chase, check) to project Claude, who does it on its next tracker run under Danny's rules and writes back. Returns 'sent'.",
+    inputSchema:{type:"object",properties:{task:{type:"string",description:"Who and what, with any figure Danny gave, exactly as he gave it."}},required:["task"]},
+    execute:async inp=>{const t=String(inp.task||"").trim();if(!t)throw new Error("Say what the task is.");if(/bruce\s+wilson/i.test(t))throw new Error("Bruce Wilson is never emailed.");
+      if(!S.uid)throw new Error("Requests need a signed-in user.");await S.db.collection("requests").doc(newId("rq")).set({deal_id:id,text:t,user_id:S.uid,by:S.uid,at:nowIso(),status:"open",result:"",via:"chat"});
+      props.push({pid:newId("p"),t:"req",text:t,state:"done"});return"sent"}}]}
+function chatHtml(d){const rows=chatContext(d.id),all=chatRows(d.id).filter(r=>r.kind!=="reset");const older=all.length-rows.length;
+  return`<section class="dchat" aria-label="Chat with Claude about this property"><div class="dch"><h3 style="margin:0">Chat with Claude <span class="n">${rows.length||""}</span></h3>
+    ${rows.length?`<button type="button" class="lnk" id="ch-new" title="Starts a fresh conversation about this property. Older messages stay listed but are no longer sent, which keeps each reply small.">New chat</button>`:""}
+    <a class="lnk" id="ch-full" href="${esc(PROJECT_URL)}" target="_top" title="Copies a brief on this property, then opens the Deal Cycle project in this app. Paste the brief into a new chat there.">Open in Deal Cycle project</a><button type="button" class="lnk" id="ch-copy" title="Copies the brief so you can paste it into any new chat">Copy brief</button></div>
+    ${older?`<details class="prev"><summary>Earlier chats (${older} messages)</summary><div class="clog" style="margin-top:6px">${all.slice(0,older).map(bubble).join("")}</div></details>`:""}
+    <div class="clog" id="ch-log" aria-live="polite">${rows.length?rows.map(bubble).join(""):`<div class="msg">Ask anything about this property, or tell Claude what has happened. It proposes card changes for you to confirm, and sends emails and chases to project Claude.</div>`}</div>
+    ${S.sample&&S.db?`<div class="chfiles" id="ch-files">${(CHAT_FILES[d.id]||[]).map((f,i)=>`<span class="fchip">${esc(f.name)}<button type="button" data-rmf="${i}" aria-label="Remove ${esc(f.name)}">×</button></span>`).join("")}</div><div class="cin"><textarea id="ch-in" rows="2" placeholder="Type, or drop emails (.msg), PDFs and photos here" aria-label="Message to Claude about this property"></textarea>${S.assets?`<button type="button" class="btn" id="ch-add" title="Add emails, PDFs or photos">Add files</button><input type="file" id="ch-file" multiple hidden>`:""}<button type="button" class="btn primary" id="ch-go">Send</button></div><div class="msg" id="ch-msg" role="status"></div>`
+      :`<div class="msg">${S.db?"Chat needs Claude, which isn’t allowed in this view.":"Chat works once the database connects."}</div>`}</section>`}
+const PROJECT_URL="https://claude.ai/project/01a1b043-9ed8-7538-b40c-90487bf5c251";
+function chatBrief(d){return decodeURIComponent(fullChatUrl(d).split("?q=")[1]||"")}
+function fullChatUrl(d){const brief=`About ${addr(d)} ${pcode(d)} (Deal Cycle Tracker, deal ${d.id}). Stage: ${stageName(d.stage)}. Status: ${STATUS[d.status]||d.status}. Where it is: ${d.headline||"no summary"}. Read the card on the tracker before answering.`;
+  return"https://claude.ai/new?q="+encodeURIComponent(brief)}
+function bubble(r){const bot=r.role==="claude";const props=arr(r.props).filter(p=>p.state!=="cancelled");
+  return`<div class="cb ${bot?"bot":"me"}"><div class="cbm">${bot?"Claude":`<span data-uid="${esc(r.by||"")}">${r.by&&r.by===S.uid?"You":"Someone"}</span>`} · ${esc(fmt(r.at))}</div><div class="cbt">${esc(r.text||"")}</div>${arr(r.files).length?`<div class="cfl">${arr(r.files).map(f=>/^image\//.test(f.type||"")?`<a href="${esc(fileUrl(f))}" target="_blank" rel="noopener"><img class="cimg" src="${esc(fileUrl(f))}" alt="${esc(f.name)}" loading="lazy"></a>`:`<a class="fchip" href="${esc(fileUrl(f))}" target="_blank" rel="noopener">${esc(f.name)}</a>`).join("")}</div>`:""}
+    ${props.length?`<ul class="props">${props.map(p=>`<li><span>${p.t==="field"?`<b>${esc(FIELD_LBL[p.field])}</b>: “${esc(show(p.old))}” → “${esc(show(p.value))}”`:p.t==="item"?`<b>Add ${p.kind==="outstanding"?"waiting on":"to-do"}</b>: ${esc(p.text)}${p.owner?` (${esc(p.owner)})`:""}${p.due?`, due ${esc(fmtD(p.due))}`:""}`:p.t==="cb"?`<b>Come back to</b>: ${esc(p.text)}`:`<b>Sent to project Claude</b>: ${esc(p.text)}`}</span>
+      ${p.reason?`<span class="why">${esc(p.reason)}</span>`:""}${p.warn?`<span class="warn">${esc(p.warn)}</span>`:""}
+      ${p.t==="req"||p.t==="cb"||p.state==="done"?`<span class="msg">${p.t==="req"?"Shows under “Sent to Claude” until it’s done.":p.t==="cb"?"On your come-back list.":"Saved and cited."}</span>`:`<span class="foot2"><button type="button" class="btn primary" data-cok="${esc(r.id)}|${esc(p.pid)}"${S.canEdit?"":" disabled"}>Confirm</button><button type="button" class="btn" data-cno="${esc(r.id)}|${esc(p.pid)}">Cancel</button>${p.err?`<span class="msg">${esc(p.err)}</span>`:""}</span>`}</li>`).join("")}</ul>`:""}</div>`}
+function mimeOf(f){if(f.type)return f.type;const n=String(f.name||"").toLowerCase(),x=n.split(".").pop();
+  return({msg:"application/vnd.ms-outlook",eml:"message/rfc822",pdf:"application/pdf",jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",heic:"image/heic",gif:"image/gif",webp:"image/webp",txt:"text/plain",csv:"text/csv",doc:"application/msword",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",xls:"application/vnd.ms-excel",xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",zip:"application/zip",mp4:"video/mp4",mov:"video/quicktime"})[x]||"application/octet-stream"}
+const fileUrl=f=>f.asset_id?"/_blob/"+encodeURIComponent(f.asset_id):(f.url||"");
+const CHAT_FILES={};
+function addChatFiles(id,list){(CHAT_FILES[id]=CHAT_FILES[id]||[]).push(...list);const el=$("#ch-files");if(el){el.innerHTML=CHAT_FILES[id].map((f,i)=>`<span class="fchip">${esc(f.name)}<button type="button" data-rmf="${i}" aria-label="Remove ${esc(f.name)}">×</button></span>`).join("");
+  el.querySelectorAll("[data-rmf]").forEach(b=>b.onclick=()=>{CHAT_FILES[id].splice(+b.dataset.rmf,1);addChatFiles(id,[])})}}
+function loadLib(src,test){return test()?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=src;sc.onload=ok;sc.onerror=()=>no(new Error("couldn't load "+src));document.head.appendChild(sc)})}
+async function fileText(f){const n=f.name.toLowerCase();
+  try{if(/\.(txt|eml|csv|md|html?)$/.test(n)||/^text\//.test(f.type))return (await f.text()).replace(/<[^>]+>/g," ").replace(/\s+\n/g,"\n").slice(0,8000);
+    if(n.endsWith(".msg")){await loadLib("lib/cfb.min.js",()=>window.CFB);const c=CFB.read(new Uint8Array(await f.arrayBuffer()),{type:"array"});
+      const u=k=>{const i=c.FullPaths.findIndex(p=>/^Root Entry\/__substg1\.0_/.test(p)&&p.endsWith(k));const e=i>=0?c.FileIndex[i]:null;return e&&e.content?new TextDecoder("utf-16le").decode(new Uint8Array(e.content)).replace(/\0+$/,""):""};
+      const att=c.FullPaths.filter(p=>/__attach_version1\.0_#[0-9A-F]+\/__substg1\.0_3707001F$/i.test(p)).map(p=>{const e=c.FileIndex[c.FullPaths.indexOf(p)];return new TextDecoder("utf-16le").decode(new Uint8Array(e.content)).replace(/\0+$/,"")}).filter(x=>!/^image\d+\./i.test(x));
+      return`Email from ${u("0C1A001F")} <${u("5D01001F")||u("0C1F001F")}>\nSubject: ${u("0037001F")}\n${att.length?"Attachments: "+att.join(", ")+"\n":""}\n${u("1000001F").replace(/\r/g,"").replace(/\n{3,}/g,"\n\n")}`.slice(0,8000)}
+    if(n.endsWith(".pdf")){await loadLib("lib/pdf.min.js",()=>window.pdfjsLib);pdfjsLib.GlobalWorkerOptions.workerSrc="lib/pdf.worker.min.js";
+      const doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;let t="";for(let i=1;i<=Math.min(doc.numPages,6);i++){const pg=await doc.getPage(i);const tc=await pg.getTextContent();t+=tc.items.map(x=>x.str).join(" ")+"\n"}
+      t=t.trim();return t?`PDF ${f.name}:\n${t.slice(0,8000)}`:`PDF ${f.name}: scanned, no text layer (Claude can't read it here).`}}
+  catch(e){return`(${f.name}: couldn't read it here: ${e.message||e})`}
+  return/^image\//.test(f.type)?`(photo ${f.name} attached)`:`(${f.name} attached)`}
+function wireChat(box,d){const go=box.querySelector("#ch-go"),inp=box.querySelector("#ch-in");
+  const fin=box.querySelector("#ch-file");box.querySelector("#ch-add")?.addEventListener("click",()=>fin?.click());if(fin)fin.onchange=()=>{addChatFiles(d.id,[...fin.files]);fin.value=""};
+  addChatFiles(d.id,[]);const dz=box.querySelector(".dchat");if(dz&&S.assets){dz.ondragover=e=>{e.preventDefault();dz.classList.add("drop")};dz.ondragleave=()=>dz.classList.remove("drop");
+    dz.ondrop=e=>{e.preventDefault();dz.classList.remove("drop");const fl=[...(e.dataTransfer?.files||[])];if(fl.length)addChatFiles(d.id,fl)}}
+  if(go){go.onclick=()=>sendChat(d.id);inp.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendChat(d.id)}};inp.value=CHAT_DRAFT[d.id]||"";inp.oninput=()=>{CHAT_DRAFT[d.id]=inp.value}}
+  box.querySelector("#ch-full")?.addEventListener("click",()=>{try{navigator.clipboard.writeText(chatBrief(d))}catch(x){}});
+  box.querySelector("#ch-copy")?.addEventListener("click",async e=>{const b=e.currentTarget;const t=chatBrief(d);try{await navigator.clipboard.writeText(t);b.textContent="Brief copied"}catch(x){b.textContent="Couldn’t copy"}setTimeout(()=>{b.textContent="Copy brief"},2500)});
+  box.querySelector("#ch-new")?.addEventListener("click",async()=>{try{await S.db.collection("chat").doc(newId("ch")).set({deal_id:d.id,kind:"reset",at:nowIso(),by:S.uid||""})}catch(e){const m=box.querySelector("#ch-msg");if(m)m.textContent="Couldn’t start a new chat: "+dbErr(e)}});
+  box.querySelectorAll("[data-cok]").forEach(b=>b.onclick=()=>chatConfirm(...b.dataset.cok.split("|")));
+  box.querySelectorAll("[data-cno]").forEach(b=>b.onclick=()=>chatSetProp(...b.dataset.cno.split("|"),{state:"cancelled"}));
+  const log=box.querySelector("#ch-log");if(log){if(LIVE[d.id])log.appendChild(LIVE[d.id]);log.scrollTop=log.scrollHeight}}
+const LIVE={};const CHAT_DRAFT={};let CHAT_BUSY=false;
+async function sendChat(id){const inp=$("#ch-in"),m=$("#ch-msg"),go=$("#ch-go");let text=(inp?.value||"").trim();const pend=CHAT_FILES[id]||[];if((!text&&!pend.length)||CHAT_BUSY||!S.sample)return;
+  if(/£\s?\d|\b\d{1,3}(,\d{3})+\b|\b\d+(\.\d+)?\s?k\b/i.test(text)&&go.dataset.ok!=="1"){go.dataset.ok="1";go.textContent="Send anyway";m.textContent="That looks like a figure, and the team can read this chat.";return}
+  go.dataset.ok="";go.textContent="Send";CHAT_BUSY=true;go.disabled=true;m.textContent="";
+  const at=nowIso();const files=[];let extract="";
+  if(pend.length){m.textContent="Reading and uploading "+pend.length+" file"+(pend.length>1?"s":"")+"…";
+    const bad=[];for(const f of pend){extract+="\n\n"+await fileText(f);if(S.assets){try{const up=await S.assets.upload(f,{type:mimeOf(f)});files.push({asset_id:up.id,name:f.name,type:mimeOf(f),size:f.size})}catch(e){bad.push(f.name+(e?.code==="too_large"?" (over 20 MB)":""))}}}
+    m.textContent=bad.length?"Read but couldn’t store: "+bad.join(", ")+". Claude still sees what’s in it.":""}
+  if(!text)text="(files)";
+  const mine={deal_id:id,role:"user",text,at,by:S.uid||"",...(files.length?{files}:{})};
+  try{await S.db.collection("chat").doc(newId("ch")).set(mine)}catch(e){CHAT_BUSY=false;go.disabled=false;m.textContent="Couldn’t send: "+dbErr(e);return}
+  inp.value="";CHAT_DRAFT[id]="";CHAT_FILES[id]=[];addChatFiles(id,[]);m.textContent="";
+  const mineX=extract?{...mine,text:text+"\n\n[Dropped files, read for you. Do not repeat money figures from them in your reply.]"+extract}:mine;
+  const hist=[...chatContext(id).filter(r=>r.at!==at),mineX].slice(-14);
+  const msgs=[];hist.forEach(r=>{const role=r.role==="claude"?"assistant":"user";const c=r.text+(arr(r.props).length?"\n["+arr(r.props).map(p=>p.t==="req"?"sent to project Claude: "+p.text:p.t==="cb"?"added to come-back list: "+p.text:"proposed "+(p.t==="field"?FIELD_LBL[p.field]+" → "+p.value:p.text)+(p.state==="done"?" (confirmed)":p.state==="cancelled"?" (cancelled)":"")).join("; ")+"]":"");
+    if(msgs.length&&msgs[msgs.length-1].role===role)msgs[msgs.length-1].content+="\n\n"+c;else msgs.push({role,content:c})});
+  while(msgs.length&&msgs[0].role!=="user")msgs.shift();
+  let lim=null;try{lim=await S.sample.limits()}catch(e){}const withTools=!!lim?.tools;
+  msgs[0].content=CHAT_RULES+(withTools?"":"\n(You cannot propose changes in this view.)\n\nDeal card JSON:\n"+cardData(id))+"\n\n---\nConversation:\n"+msgs[0].content;
+  const props=[];const live=document.createElement("div");live.className="cb bot";live.innerHTML=`<div class="cbm">Claude · now</div><div class="cbt">Thinking…</div>`;
+  LIVE[id]=live;const log=$("#ch-log");if(log&&S.open===id){log.appendChild(live);log.scrollTop=log.scrollHeight}
+  try{const r=await S.sample(msgs,{cache:false,...(withTools?{tools:chatTools(id,props)}:{}),onText:({text})=>{const t=live.querySelector(".cbt");if(t)t.textContent=text||"Thinking…"}});
+    await S.db.collection("chat").doc(newId("ch")).set({deal_id:id,role:"claude",text:String(r?.text||"").trim()||"(no reply)",at:nowIso(),props})}
+  catch(e){const c=e?.code;m.textContent=c==="rate_limited"?"Claude is busy. Try again in a minute.":c==="not_granted"?"Claude isn’t allowed for this page. Allow it from the page’s Permissions menu.":c==="prompt_too_large"?"This chat is long. Press New chat and ask again.":"No reply. Try again.";
+    if(c==="not_granted"){S.sample=null;render()}}
+  finally{live.remove();delete LIVE[id];CHAT_BUSY=false;const g=$("#ch-go");if(g)g.disabled=false}}
+async function chatSetProp(rid,pid,patch){const r=S.chat[rid];if(!r)return;const props=arr(r.props).map(p=>p.pid===pid?{...p,...patch}:p);
+  try{await S.db.collection("chat").doc(rid).update({props})}catch(e){}}
+async function chatConfirm(rid,pid){const r=S.chat[rid];const p=arr(r?.props).find(x=>x.pid===pid);if(!p||!S.canEdit||p.state)return;const id=r.deal_id;
+  try{const fd=await freshDoc("deals/"+id);if(!fd)throw{message:"this deal no longer exists."};
+    if(p.t==="field"){const cur=dealVal(fd,p.field);if(cur!==p.old){await chatSetProp(rid,pid,{old:cur,warn:`Changed since Claude read it: now “${show(cur)}”. Confirm again to replace it.`});return}
+      await saveField(id,p.field,p.value,fd)}else await addItem(id,p);
+    await chatSetProp(rid,pid,{state:"done",warn:"",err:""})}
+  catch(e){await chatSetProp(rid,pid,{err:"Not saved: "+dbErr(e)})}}
+
+/* sample and mcp light up when the viewer can use them */
+(async()=>{try{S.sample=await window.claude?.use?.("sample")||null}catch(e){}try{S.mcp=await window.claude?.use?.("mcp")||null}catch(e){}
+  try{S.assets=await window.claude?.use?.("assets")||null}catch(e){}if(S.sample||S.mcp||S.assets)render()})();
+
+fromHash();render();
+(async()=>{
+  let db=null;try{db=await window.claude?.use?.("db")}catch(e){}
+  if(!db){S.loaded=true;$("#sub").textContent="Sign in to claude.ai to load the deals.";render();return}
+  S.db=db;
+  const COLS=["properties","deals","items","sources","people","stages","rules","claims","conflicts","imports","notes","requests","chat","offers"];
+  let pending=COLS.length;const timer=setTimeout(()=>{if(!S.loaded){S.loaded=true;render()}},10000);
+  let rq=0;const later=()=>{if(rq)return;rq=requestAnimationFrame(()=>{rq=0;const a=document.activeElement;const chatF=a&&a.id==="ch-in";const busyCf=a&&a.closest&&a.closest(".cf");
+    if(busyCf)return;if(!(a&&(a.tagName==="TEXTAREA"||a.tagName==="SELECT"))||chatF){render();if(chatF){const n=$("#ch-in");if(n){n.focus();const L=n.value.length;n.setSelectionRange(L,L)}}}})};
+  COLS.forEach(name=>{let first=true;db.collection(name).onSnapshot(q=>{const o={};q.docs.forEach(x=>{o[x.id]={id:x.id,...x.data()}});S[name]=o;
+      if(name==="stages")setStages();
+      if(first){first=false;pending--;if(pending<=0){S.loaded=true;clearTimeout(timer)}}later()},
+    e=>{if(first){first=false;pending--}S.loaded=true;$("#sub").textContent="Couldn’t load "+name+": "+(e?.message||"database unavailable");later()})});
+  /* private figures: Danny's own subtree, readable only by him */
+  try{const user=await window.claude?.use?.("user");S.user=user;const id=user?await user.id():null;S.uid=id;
+    if(user){try{S.canEdit=!!(await user.canEdit());S.isOwner=!!(await user.isOwner())}catch(e){}later()}
+    if(id)db.collection("data/users/"+id+"/private/deals").onSnapshot(q=>{const o={};q.docs.forEach(x=>{const v=x.data();o[v.deal_id||x.id]=v});S.priv=o;later()},()=>{});
+    if(id)db.collection("data/users/"+id+"/private/offers").onSnapshot(q=>{const o={};q.docs.forEach(x=>{o[x.id]=x.data()});S.offPriv=o;later()},()=>{})}catch(e){}
+})();
+</script>
+
+</body>
+</html>
+
+</body></html>
