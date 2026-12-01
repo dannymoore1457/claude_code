@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Danny's Property Card</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* Layout: one property, full width; header strip, then a grid of section panels, decision bar at the foot */
+:root{--bg:#f5f7fb;--panel:#ffffff;--fg:#14203a;--muted:#5b6782;--accent:#1d5bd8;--accent-soft:#e3ecfc;--line:#d6deee;
+--display:'Space Grotesk',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1524;--panel:#172036;--fg:#e8eefb;--muted:#9aa7c4;--accent:#6c9bff;--accent-soft:#1d2b4d;--line:#2a3654;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1524;--panel:#172036;--fg:#e8eefb;--muted:#9aa7c4;--accent:#6c9bff;--accent-soft:#1d2b4d;--line:#2a3654;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header h1{font-family:var(--display);font-size:clamp(24px,4vw,34px);margin:0;color:var(--accent);text-wrap:balance}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{background:var(--accent-soft);color:var(--fg);border-radius:999px;padding:4px 12px;font-size:14px}
+.chip.warn{background:#f6d7a8;color:#3a2600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+section h2{font-family:var(--display);font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:0 0 8px}
+section ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.ref{font-variant-numeric:tabular-nums;font-weight:600}
+.decide{background:var(--accent);color:#fff;border-radius:14px;padding:16px 18px;font-size:18px;font-weight:600}
+.decide small{display:block;font-weight:400;font-size:14px;opacity:.9;margin-top:4px}
+.foot{font-size:13px;color:var(--muted)}
+</style>
+<div class="wrap">
+<header>
+<h1>48 Wrotham Road, Gravesend DA11 0QF</h1>
+<div class="chips"><span class="chip">Axmo South Limited</span><span class="chip warn">Not exchanged</span><span class="chip">Solicitor: Zevi</span><span class="chip">Sheet price £280k</span></div>
+</header>
+<div class="grid">
+<section><h2>Deal</h2><ul>
+<li>Agent: Andrew Perry, Balgores Gravesend<br>andrew@balgoresgravesend.com</li>
+<li>Stage: legals, not exchanged</li>
+<li>Balgores asking whether you'll proceed</li>
+<li>Seller has been re-marketing since 19 Oct</li></ul></section>
+<section><h2>Legal</h2><ul>
+<li>Zevi: rear access is unclear</li>
+<li>Needs settling before exchange</li></ul></section>
+<section><h2>Planning · David, Dimensions</h2><ul>
+<li><span class="ref">20260952</span>: PD 2×3m + dormer loft (lawful development). Pending, decision due 19 Nov</li>
+<li><span class="ref">20260953</span>: first-floor rear (householder). Pending, decision due 19 Nov</li>
+<li>Planning officer site visit: Mon 16 Nov, 10am</li>
+<li>Still owed: full planning report incl. likelihood of an 8–9 unit HMO</li></ul></section>
+<section><h2>Plan &amp; works</h2><ul>
+<li>6–9 unit HMO depending on planning, run in-house</li>
+<li>About £1k pcm per unit</li>
+<li>Tenants split council tax and internet, pay own electric; no gas</li>
+<li>Builder: YSL</li></ul></section>
+<section><h2>Funding</h2><ul><li>Nothing arranged yet</li></ul></section>
+</div>
+<div class="decide">Needs you: proceed now despite the rear access, or wait for the 16 Nov visit and the 19 Nov decisions?<small>Tell Claude in the chat and it gets done.</small></div>
+<div class="foot">Updated 11 Nov 2026, 22:07</div>
+</div>
+
+</body></html>
