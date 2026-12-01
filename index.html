@@ -1,0 +1,229 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Auction House National 1 Dec</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{--bg:#f5f6f4;--card:#fff;--fg:#1c1f1d;--muted:#5d6560;--line:#dfe3df;--accent:#2a3a8c;--accent-fg:#fff;--sold:#a3861c;--sold-bg:#fbf6e4;--unsold:#cc0606;--unsold-bg:#fdecec;--red:#c4122f;--green:#2f8f3a;--green-bg:#e9f6eb;--chip:#eaeeea;--display:"Space Grotesk",Inter,system-ui,sans-serif;--body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#121513;--card:#1b201d;--fg:#eef2ef;--muted:#a6b0aa;--line:#303833;--accent:#9fb0ff;--accent-fg:#0d1433;--sold:#e2c25a;--sold-bg:#2b2610;--unsold:#ff7a7a;--unsold-bg:#331414;--red:#ff6b80;--green:#6fd37c;--green-bg:#14261a;--chip:#262d29;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121513;--card:#1b201d;--fg:#eef2ef;--muted:#a6b0aa;--line:#303833;--accent:#9fb0ff;--accent-fg:#0d1433;--sold:#e2c25a;--sold-bg:#2b2610;--unsold:#ff7a7a;--unsold-bg:#331414;--red:#ff6b80;--green:#6fd37c;--green-bg:#14261a;--chip:#262d29;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:2px solid var(--accent);padding:10px 16px}
+.hrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}h1{font-family:var(--display);font-size:1.5rem;margin:0}h1 span{color:var(--accent)}
+.stats{color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}.note{color:var(--muted);font-size:.85rem;margin-top:4px}
+.tabs{display:flex;flex-wrap:wrap;gap:0;margin-top:10px;border-bottom:1px solid var(--line)}
+.tab{border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);padding:8px 14px;font:700 1rem var(--body);cursor:pointer}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}.tab .n{font-weight:600;font-size:.85rem;margin-left:4px;font-variant-numeric:tabular-nums}
+.tab.go[aria-selected="true"]{color:var(--green);border-bottom-color:var(--green)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--chip);color:var(--fg);border-radius:999px;padding:6px 12px;font:600 .9rem var(--body);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.chip:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible,.tab:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#q{flex:1 1 200px;min-width:0;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:500 .95rem var(--body)}
+#sort{padding:7px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:600 .9rem var(--body)}
+.tabnote{margin:0 0 12px;font-size:.95rem;font-weight:600;color:var(--muted)}
+main{padding:16px 16px 40px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+.daydiv{grid-column:1/-1;font:800 1.2rem var(--display);border-bottom:2px solid var(--accent);padding:6px 0;color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.card.sold,.card.prior{background:var(--sold-bg);border-color:var(--sold)}.card.unsold{background:var(--unsold-bg);border-color:var(--unsold)}.card.wd{opacity:.75}
+.card.target{border:3px solid var(--green);box-shadow:0 0 0 3px var(--green-bg)}
+.ph{position:relative;height:230px;background:linear-gradient(135deg,#2a3a8c,#0d1433);overflow:hidden;display:flex;align-items:flex-end}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.ph a.big{position:absolute;inset:0;z-index:1}
+.ph .tp{position:absolute;right:0;top:0;bottom:0;z-index:3;width:25%;height:100%;padding:0;border:0;border-left:3px solid #fff;border-radius:0;background:#fff;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.4)}.ph .tp img{position:static;width:100%;height:100%;object-fit:contain}.ph .tp span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);color:#fff;font:700 .62rem/1.4 var(--body,sans-serif);text-align:center}.tplink{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
+.ph .nophoto{color:#fff;font-weight:700;margin:0 0 10px 12px;font-size:.9rem;position:relative}
+.lottag{position:absolute;right:0;bottom:14px;background:rgba(0,0,0,.55);color:#fff;font:600 1rem var(--body);padding:6px 12px;z-index:2}.lottag b{font-size:1.4rem}
+.daytag{position:absolute;right:0;top:10px;background:#fff;color:#2a3a8c;font:800 .8rem var(--body);padding:4px 10px;z-index:2}
+.rib{position:absolute;top:24px;left:-50px;width:200px;transform:rotate(-45deg);text-align:center;color:#fff;font:800 .82rem/1.15 var(--body);padding:5px 0;letter-spacing:.04em;box-shadow:0 2px 4px rgba(0,0,0,.25);z-index:2}
+.rib small{display:block;font-size:.95rem;letter-spacing:0}.rib.tocome{background:#ff0076}.rib.sold,.rib.prior{background:#c3a22a}.rib.unsold{background:#cc0606}.rib.wd{background:#5d5af9}
+.body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}.addr{font:800 1.08rem/1.25 var(--body)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tag{font:800 .78rem var(--body);letter-spacing:.03em;text-transform:uppercase;padding:3px 8px;border-radius:4px;border:1px solid currentColor}
+.tag.np{color:var(--red)}.tag.ok{color:var(--green)}.tag.dl{color:var(--red);background:var(--unsold-bg)}.tag.nd{color:var(--green);background:var(--green-bg)}.tag.uk{color:var(--muted)}
+.tag.go{color:#fff;background:var(--green);border-color:var(--green)}
+.why{font-size:.85rem;color:var(--muted);overflow-wrap:anywhere}
+.typebox{display:inline-block;background:var(--fg);color:var(--bg);font-weight:800;padding:4px 10px;border-radius:4px;font-size:1rem}
+.occ{font-weight:800;margin-left:6px}.occ.v{color:var(--green)}.occ.l{color:var(--unsold)}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:.95rem;margin:0}.facts dt{color:var(--muted);font-weight:600}.facts dd{margin:0;font-weight:700;min-width:0;overflow-wrap:anywhere}.facts dd.long{font-weight:500}
+.redtxt{color:var(--red)}.money{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-variant-numeric:tabular-nums}
+.money div{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:6px 8px;min-width:0}.money span{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}.money b{font-size:1.1rem;overflow-wrap:anywhere}.money .pay b{color:var(--accent)}
+.soldline{font:800 1.25rem var(--body);color:var(--sold)}.box{border:1px dashed var(--line);border-radius:4px;padding:6px 8px;font-size:.9rem;overflow-wrap:anywhere}
+.box h4{margin:0 0 2px;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem;font-weight:600}.links a{color:var(--accent)}.neg{user-select:all}
+.act{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:8px}.act label{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
+.act input{width:100%;padding:8px 10px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:600 1rem var(--body)}
+.offerbox{background:var(--green-bg);border:2px solid var(--green);border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.offerbox h4{margin:0;font:800 1rem var(--body);color:var(--green)}.offerrow{display:flex;gap:8px}.offerrow input{flex:1;min-width:0}
+.btn{border:0;border-radius:4px;background:var(--green);color:#fff;font:800 1rem var(--body);padding:8px 14px;cursor:pointer;white-space:nowrap}
+.status{font-size:.88rem;font-weight:700}.status.ok{color:var(--green)}.status.err{color:var(--red)}
+.chat{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow:auto}.chat .q{font-weight:700}.chat .a{white-space:pre-wrap;background:var(--bg);border-radius:4px;padding:6px 8px}
+details.kf{font-size:.88rem}details.kf summary{cursor:pointer;color:var(--muted);font-weight:700}
+.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{position:sticky;top:0;background:var(--card)}
+td img{width:96px;height:64px;object-fit:cover;border-radius:3px;display:block}
+.gal{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.gal button{flex:0 0 auto;border:1px solid var(--line);padding:0;background:var(--bg);border-radius:4px;cursor:zoom-in}.gal img{width:120px;height:90px;object-fit:cover;display:block;border-radius:4px}.gal button.fp img{object-fit:contain;background:#fff}.gal .lbl{display:block;font:700 .7rem var(--body);color:var(--muted);padding:2px 4px;text-align:left}
+#lb{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;padding:10px}#lb img{max-width:100%;max-height:85vh;background:#fff}#lb .lbbar{display:flex;gap:10px}#lb button{border:0;border-radius:4px;background:#fff;color:#000;font:800 1rem var(--body);padding:8px 14px;cursor:pointer}
+#ftog{display:none}@media (max-width:700px){header{position:static;padding:8px 10px}h1{font-size:1.05rem}.note{display:none}.hrow{gap:6px 10px}#ftog{display:inline-block}.filters{display:none}header.fopen .filters{display:flex}.tabs{margin-top:6px;flex-wrap:nowrap;overflow-x:auto}.tab{padding:6px 8px;font-size:.88rem;white-space:nowrap}.ph{height:190px}}
+.empty{color:var(--muted);font-weight:600;padding:20px 0}@media (max-width:420px){.grid{grid-template-columns:1fr}.money{grid-template-columns:1fr 1fr}}
+.leasetop{display:inline-block;margin-left:6px;padding:4px 10px;border-radius:4px;font-weight:900;font-size:1rem;background:#1f7a3a;color:#fff}.leasetop.red{background:#c62828;color:#fff}</style>
+<header><div class="hrow"><h1><span>Auction House</span> · National online · lots close from 11am Tue 1 Dec</h1><div class="stats" id="stats"></div><button class="chip" id="ftog" aria-expanded="false">Filters</button></div>
+<div class="note" id="note">66 lots in lot order. None in London; nearest are Aylesbury (58), Chatham (59), Leybourne Kent (61) and Royston (57). Most are North East, Yorkshire, North West, Midlands and South West. Tenure on cards is assumed from the type until the advert is read. Legal packs not opened (30 Nov).</div>
+<div class="tabs" role="tablist" aria-label="Lists">
+<button class="tab" role="tab" id="t-all" data-tab="all">All lots<span class="n" id="n-all"></span></button>
+<button class="tab go" role="tab" id="t-offer" data-tab="offer">Offer list<span class="n" id="n-offer"></span></button>
+<button class="tab" role="tab" id="t-noprior" data-tab="noprior">No offers prior<span class="n" id="n-noprior"></span></button>
+<button class="tab" role="tab" id="t-dealer" data-tab="dealer">Dealers<span class="n" id="n-dealer"></span></button>
+<button class="tab" role="tab" id="t-notdealer" data-tab="notdealer">Not dealers<span class="n" id="n-notdealer"></span></button>
+</div>
+<div class="filters" role="toolbar" aria-label="Filters">
+<button class="chip" id="f-lon" aria-pressed="true">London</button><button class="chip" id="f-res" aria-pressed="true">Houses &amp; flats</button>
+<button class="chip" id="f-avail" aria-pressed="false">Still for sale</button><button class="chip" id="f-vac" aria-pressed="false">Vacant</button><button class="chip" id="f-fh" aria-pressed="false">Freehold houses</button>
+
+<label for="sort" class="stats">Sort</label><select id="sort"><option value="lot">Lot order</option><option value="glo">Guide: low to high</option><option value="ghi">Guide: high to low</option><option value="pay">What to pay vs guide (best first)</option></select>
+<input id="q" type="search" placeholder="Lot number, street or postcode" aria-label="Search lots"><button class="chip" id="f-table" aria-pressed="false">Table view</button></div></header>
+<div id="lb" hidden role="dialog" aria-label="Photo viewer"><img id="lbimg" alt=""><div class="lbbar"><button type="button" id="lbprev">Prev</button><button type="button" id="lbclose">Close</button><button type="button" id="lbnext">Next</button></div></div>
+<main><p class="tabnote" id="tabnote"></p><div id="grid" class="grid" aria-live="polite"></div><div id="tbl" class="tablewrap" hidden></div></main>
+<script src="lots.js"></script>
+<script>
+(function(){
+const SALE='Auction House national online auction 1 December 2026';
+const NEGMAIL={};
+const LOTS=(window.LOTS||[]).map(o=>({...o,nn:o.nn||'Auction House national team',ne:o.ne||''}));
+const LIVE={},CHAT={},OFFERS={},PHOTOS={},GAL={};let META={};
+const F={lon:false,res:false,avail:false,vac:false,fh:false,d1:false,d2:false,table:false,q:'',tab:'all',sort:'lot'};
+try{Object.assign(F,JSON.parse(localStorage.getItem('ahn1t')||'{}'));F.q='';}catch(e){}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const gbp=n=>n==null||n===''||isNaN(n)?'':'£'+Math.round(Number(n)).toLocaleString('en-GB');
+const k=n=>{n=Number(n);return n>=1e6?'£'+(n/1e6).toFixed(2).replace(/\.?0+$/,'')+'m':'£'+Math.round(n/1000)+'k'};
+function fig(v){if(v==null||v==='')return '';if(typeof v==='number'||/^\d+(\.\d+)?$/.test(String(v)))return k(v);const m=String(v).match(/£[\d.,]+\s*[km]?/i);return m?m[0].replace(/\s+/g,''):String(v).slice(0,24);}
+function num(v){if(v==null)return null;if(typeof v==='number')return v;const m=String(v).match(/£\s*([\d.,]+)\s*([km])?/i);if(!m)return null;let n=parseFloat(m[1].replace(/,/g,''));if(m[2]&&m[2].toLowerCase()==='k')n*=1e3;if(m[2]&&m[2].toLowerCase()==='m')n*=1e6;return n;}
+const id=o=>'lot-'+String(o.l).replace(/[^A-Za-z0-9]/g,'');let DESK={};const lv=o=>({...(DESK[id(o)]||{}),...(LIVE[id(o)]||{})});
+const lotNum=o=>{const m=String(o.l).match(/^(\d+)([A-Z]?)$/);return m?Number(m[1])+(m[2]?(m[2].charCodeAt(0)-64)/100:0):9999;};
+function state(o){const st=(lv(o).st||o.st||'').toLowerCase();if(st.includes('withdrawn')||st.includes('postponed'))return 'wd';if(st.includes('prior'))return 'prior';if(st.includes('unsold')||st.includes('not sold'))return 'unsold';if(st.includes('sold'))return 'sold';return 'tocome';}
+/* Offers prior: Auction House' own wording on the lot, or a manual override in the database (noprior true/false). */
+const NP=/not accept (any )?offers prior|not available prior to auction|no offers (will be )?(considered|accepted) prior|offers prior to auction will not/i;
+function noPrior(o){const L=lv(o);if(typeof L.noprior==='boolean')return L.noprior;return NP.test((o.kf||'')+' '+(o.nt||''));}
+function noPriorQuote(o){const L=lv(o);if(L.noquote)return L.noquote;const m=((o.kf||'')+' '+(o.nt||'')).match(/[^;.]*(not accept (any )?offers prior|not available prior)[^;.]*/i);return m?m[0].trim():'';}
+/* Dealer: 'dealer' | 'not' | 'unknown', with the reason. A manual 'dealer' field in the database wins. */
+const packRead=o=>{const p=lv(o).pack||'';return !!p&&!/^Not opened/i.test(p);};
+function dealer(o){const L=lv(o);if(L.dealer)return {s:L.dealer,why:L.dealerWhy||''};
+if(packRead(o)){const dm=((L.pack||'')+' '+(L.flags||'')).match(/[^.;]*(dealer|not (yet )?(the )?registered (owner|proprietor)|(may not be|not yet) registered|bought within the last|back-to-back|flip)[^.;]*/i);if(dm)return {s:'dealer',why:'Legal pack: '+dm[0].trim()};}
+const txt=(o.kf||'')+' '+(o.nt||'');const sel=L.seller||'';
+if(/DEALER/.test(sel))return {s:'dealer',why:sel.replace(/^Possible /,'Likely ')};
+const h=(L.hist||'').match(/this property:[^£]*£([\d.,]+[km]?)\s+([A-Z][a-z]{2})\s+(20\d\d)/);if(h&&Number(h[3])>=2024)return {s:'dealer',why:`Bought £${h[1]} ${h[2]} ${h[3]} (Land Registry), back at auction already`};
+const e=(L.eig||'').match(/This (?:house|flat|bungalow|property|maisonette)[^.]*?\b(sold|sold prior)\b[^.]*?(20(?:2[4-6]))/i);if(e)return {s:'dealer',why:'Sold at auction '+e[2]+' and back again (EIG)'};
+const b=txt.match(/(By order of [^;.]{3,40}|on behalf of a corporate client)/i)||sel.match(/(Executors[^;.]{0,30})/i);
+if(b){const w=/corporate client/i.test(b[1])?'Sold on behalf of a corporate client (usually a lender)':b[1].trim();return {s:'not',why:w};}
+return {s:'unknown',why:packRead(o)?'Legal pack read: no dealer signs in it, nor in Land Registry or EIG.':'No dealer signs found (Land Registry, EIG). Legal pack NOT opened yet.'};}
+function sellerTxt(o){const L=lv(o);const s=L.seller||'Not checked yet';if(packRead(o)&&/legal pack not opened/i.test(s))return 'Not named in the special conditions (legal pack read: see Legal pack below).';return s;}
+function isRes(o){return (o.kind==='house'||o.kind==='flat')&&!/parking space|garage/i.test(o.a);}
+function avail(o){const s=state(o);return s==='tocome'||s==='unsold';}
+function isTarget(o){return avail(o)&&!noPrior(o)&&dealer(o).s!=='dealer'&&!!o.ne;}
+function inTab(o){switch(F.tab){case 'offer':return isTarget(o);case 'noprior':return noPrior(o);case 'dealer':return dealer(o).s==='dealer';case 'notdealer':return dealer(o).s!=='dealer';default:return true;}}
+function ribbon(o,s){const p=lv(o).sp||o.sp;if(s==='sold')return `<div class="rib sold">SOLD${p?`<small>${esc(fig(p))}</small>`:''}</div>`;if(s==='prior')return `<div class="rib prior">SOLD PRIOR${p?`<small>${esc(fig(p))}</small>`:''}</div>`;if(s==='wd')return '<div class="rib wd">WITHDRAWN</div>';if(s==='unsold')return '<div class="rib unsold">UNSOLD<small>AVAILABLE</small></div>';return '<div class="rib tocome">TO COME</div>';}
+function leaseYrs(o){if(o.lease!=null)return o.lease;const L=lv(o);const t=[L.pack,L.flags,L.eig,L.est,L.hist,o.ln,o.kf,o.nt].map(x=>x||'').join(' ');let m=t.match(/(\d{1,3})\s*(?:years?|yrs)\s*(left|remaining|unexpired)/i);if(m)return Number(m[1]);m=t.match(/(\d{2,4})\s*(?:years?|yrs)\s*(?:less\s*\d+\s*days?\s*)?(?:from|commencing)\s*(?:the\s*)?(?:\d{1,2}(?:st|nd|rd|th)?\s+\w+\s+)?(\d{4})/i);if(m&&+m[2]>1850&&+m[2]<=2026){const y=+m[1]-(new Date().getFullYear()-+m[2]);if(y>0)return y;}return null;}
+function leaseTop(o){if(o.ten!=='Leasehold')return '';const y=leaseYrs(o);if(y==null)return ' <span class="leasetop red">LEASE: CHECK PACK</span>';return ` <span class="leasetop${y<80?' red':''}"${o.lq?' title="The pack mentions more than one lease: this is the shortest. Check before bidding."':''}>${y} YRS LEFT${o.lq?' ?':''}${y<80?' · SHORT':''}</span>`;}
+function leaseTxt(o){if(o.ten!=='Leasehold')return '';const y=leaseYrs(o);if(y==null)return '<span class="redtxt">Lease: check pack</span>';return `<span class="${y<80?'redtxt':''}">${y} yrs left${y<80?' (short lease)':''}${o.lq?' – pack mentions more than one lease, shortest shown':''}</span> <span style="font-weight:500;color:var(--muted)">(${esc(o.ln||'')})</span>`;}
+function rentTxt(o){if(o.vac)return 'Vacant';if(o.r>0)return `Let at ${gbp(o.r)} a year (${gbp(o.r/12)} a month)`;return 'Rent: check pack';}
+function matches(o){const s=state(o);if(F.lon&&!o.lon)return false;if(F.res&&!isRes(o))return false;if(F.avail&&!(s==='tocome'||s==='unsold'))return false;if(F.vac&&!o.vac)return false;
+if(F.fh&&!(o.ten==='Freehold'&&o.kind==='house'))return false;if(F.d1&&o.day!=='Wed 25')return false;if(F.d2&&o.day!=='Thu 26')return false;
+if(F.q){const q=F.q.toLowerCase();if(!(String(o.l).toLowerCase()===q||o.a.toLowerCase().includes(q)))return false;}return true;}
+const photoSrc=o=>(PHOTOS[id(o)])||'';let TPLANS={};fetch('tplans.json').then(r=>r.ok?r.json():{}).then(j=>{TPLANS=j||{};rerender();}).catch(()=>{});const planSrc=o=>{if(TPLANS[id(o)])return TPLANS[id(o)];const p=(GAL[id(o)]||[]).find(x=>x.kind==='plan');return p?p.src:'';};
+/* Gallery: every photo and floor plan for a lot, saved in the 'gallery' collection (one document per picture: lot, kind photo|plan, n, src). */
+function galList(o){const g=(GAL[id(o)]||[]).slice();if(TPLANS[id(o)])g.push({kind:'plan',n:-1,src:TPLANS[id(o)]});g.sort((a,b)=>(a.kind===b.kind?0:a.kind==='plan'?-1:1)||(a.n||0)-(b.n||0));if(!g.some(x=>x.kind==='photo')&&photoSrc(o))g.push({kind:'photo',n:0,src:photoSrc(o)});return g;}
+function gallery(o){const g=galList(o),plans=g.filter(x=>x.kind==='plan').length,ph=g.length-plans;
+const head=`Photos (${ph}) &amp; title plan${plans?'':': not loaded yet'}`;
+if(!g.length)return `<div class="box"><h4>${head}</h4>Not loaded yet. They come from the Auction House advert, opened on ClaudeS.</div>`;
+return `<div class="box"><h4>${head}</h4><div class="gal">${g.map((x,i)=>`<button type="button" class="${x.kind==='plan'?'fp':''}" data-gal="${id(o)}" data-i="${i}" aria-label="${x.kind==='plan'?'Title plan':'Photo '+(i+1)}"><img src="${x.src}" alt="" loading="lazy"><span class="lbl">${x.kind==='plan'?'TITLE PLAN':'Photo'}</span></button>`).join('')}</div></div>`;}
+function tags(o){const d=dealer(o),np=noPrior(o);let t='';if(isTarget(o))t+='<span class="tag go">Offer candidate</span>';
+t+=packRead(o)?'<span class="tag nd">Legal pack read</span>':'<span class="tag np">Legal pack not read</span>';t+=np?'<span class="tag np">No offers prior</span>':'<span class="tag ok">Offers prior allowed</span>';
+t+=d.s==='dealer'?'<span class="tag dl">Dealer</span>':d.s==='not'?'<span class="tag nd">Not a dealer</span>':'<span class="tag uk">Dealer: no signs</span>';
+return `<div class="tags">${t}</div><div class="why">${np&&noPriorQuote(o)?'Auction House: “'+esc(noPriorQuote(o))+'”. ':''}${esc(d.why)}</div>`;}
+function offerBox(o,s){const prior=s==='tocome';return `<div class="offerbox"><h4>Submit an offer${prior?' before the auction':''}</h4><label for="off-${id(o)}">Goes straight to ${esc(o.nn)} (${esc(o.ne)})</label><div class="offerrow"><input id="off-${id(o)}" data-offer="${id(o)}" inputmode="numeric" placeholder="e.g. 250000 or 250k"><button class="btn" type="button" data-send="${id(o)}">Submit offer</button></div><div id="offst-${id(o)}">${offs(o)}</div></div>`;}
+const offs=o=>(OFFERS[id(o)]||[]).map(x=>`<div class="status ${x.outcome==='sent'?'ok':'err'}">${x.outcome==='sent'?'Sent':'Not sent ('+esc(x.outcome)+')'} ${gbp(x.amount)} to ${esc(x.toName||x.to)}</div>`).join('');
+function card(o){const s=state(o),L=lv(o);const sp=L.sp||o.sp;const canOffer=avail(o)&&o.ne;const ph=photoSrc(o);
+const chat=(CHAT[id(o)]||[]).map(m=>`<div class="q">${esc(m.q)}</div><div class="a">${esc(m.a)}</div>`).join('');
+const row=(t,v,cls)=>v?`<dt>${t}</dt><dd class="${cls||'long'}">${esc(v)}</dd>`:'';
+return `<article class="card ${s}${isTarget(o)?' target':''}" id="${id(o)}"><div class="ph">${ribbon(o,s)}${o.day?`<div class="daytag">${esc(o.day)} Nov</div>`:''}<div class="lottag">LOT <b>${esc(o.l)}</b></div>${planSrc(o)?`<button type="button" class="tp" data-gal="${id(o)}" data-i="0" aria-label="Title plan"><img src="${planSrc(o)}" alt=""><span>TITLE PLAN</span></button>`:''}${ph?`<a class="big" href="${esc(o.url)}" target="_blank" rel="noopener" aria-label="Open the Auction House advert"><img src="${ph}" alt="Front of ${esc(o.a)}"></a>`:'<span class="nophoto">Photos: use the Auction House advert link below</span>'}</div>
+<div class="body"><div class="addr">${esc(o.a)}</div>${tags(o)}<div><span class="typebox">${esc(o.t)}</span>${leaseTop(o)}<span class="occ ${o.vac?'v':'l'}">${o.vac?'Vacant':esc(o.occ||'Let')}</span></div>
+${(s==='sold'||s==='prior')&&sp?`<div class="soldline">Sold ${esc(fig(sp))}${L.pay?` <span style="font-size:.9rem;color:var(--muted)">· our pay figure ${esc(fig(L.pay))}</span>`:''}</div>`:''}
+<div class="money"><div><span>Auction House guide</span><b>${esc(o.g)}</b></div><div><span>Likely hammer</span><b>${L.hammer?esc(fig(L.hammer)):'—'}</b></div><div class="pay"><span>What to pay</span><b>${L.pay?esc(fig(L.pay)):'—'}</b></div></div>
+${canOffer?offerBox(o,s):''}
+<dl class="facts"><dt>Seller</dt><dd class="long">${esc(sellerTxt(o))}</dd>${leaseTxt(o)?`<dt>Lease</dt><dd>${leaseTxt(o)}</dd>`:''}<dt>Rent</dt><dd>${rentTxt(o)}</dd>
+${o.m2?`<dt>Floor area</dt><dd>${o.m2} m² (${Math.round(o.m2*10.7639)} sq ft)</dd>`:''}${row('Done up',L.est)}${row('Hammer',L.hammer&&L.hammer.length>8?L.hammer:'')}${row('As is',L.resale)}${row('Pay workings',L.payw)}
+${row('Article 4',L.a4)}${row('Planning',L.plan)}${row('Station',L.stn)}${row('Title plan',L.title)}${L.flags?`<dt>Red flags</dt><dd class="redtxt">${esc(L.flags)}</dd>`:''}${row('Legal pack',L.pack)}</dl>
+${gallery(o)}
+<div class="box"><h4>Where else it has been</h4>${L.hist?esc(L.hist):'Not checked yet'}</div>
+<div class="box"><h4>Sold comps (Land Registry)</h4>${L.comps?esc(L.comps):'Not done yet'}</div>
+<div class="box"><h4>Auction sales within 1/4 mile, same type (EIG)</h4>${L.eig?esc(L.eig):'Not done yet'}</div>
+<details class="kf"><summary>Auction House key features</summary>${esc(o.kf)}${o.nt?'<br><b>Note:</b> '+esc(o.nt):''}</details>
+<div class="links">${planSrc(o)?`<button type="button" class="tplink" data-gal="${id(o)}" data-i="0">Title plan</button>`:'<span>Title plan: not in pack</span>'}<a href="${esc(o.url)}" target="_blank" rel="noopener">Auction House advert</a>${o.lat?`<a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${o.lat},${o.lng}" target="_blank" rel="noopener">Street View</a>`:''}<span>Negotiator: ${esc(o.nn)} <span class="neg">${esc(o.ne)}</span></span></div>
+<div class="act"><label for="ask-${id(o)}">Ask Claude about this lot</label><input id="ask-${id(o)}" data-ask="${id(o)}" placeholder="Who's selling it? What should I bid?"><div class="chat" id="chat-${id(o)}">${chat}</div></div></div></article>`;}
+function trow(o){const s=state(o),L=lv(o),d=dealer(o),ph=photoSrc(o);return `<tr${isTarget(o)?' style="background:var(--green-bg)"':''}><td>${ph?`<img src="${ph}" alt="">`:''}</td><td>${esc(o.l)}</td><td>${esc(o.day)}</td><td><b>${esc(o.a)}</b><br>${esc(o.t)}</td><td>${o.vac?'Vacant':esc(o.occ)}</td><td>${esc(o.g)}</td><td>${L.pay?esc(fig(L.pay)):'—'}</td><td>${noPrior(o)?'<b class="redtxt">No</b>':'Yes'}</td><td>${d.s==='dealer'?'<b class="redtxt">Dealer</b>':d.s==='not'?'Not a dealer':'No signs'}</td><td>${({sold:'SOLD '+fig(L.sp||o.sp),prior:'SOLD PRIOR',wd:'WITHDRAWN',unsold:'UNSOLD',tocome:'To come'})[s]}</td></tr>`;}
+function sorted(list){const g=o=>o.gn||num(o.g)||0;const ratio=o=>{const p=num(lv(o).pay);return p&&g(o)?p/g(o):-1;};
+const dr=o=>o.day==='Wed 25'?1:2;const by={lot:(a,b)=>dr(a)-dr(b)||lotNum(a)-lotNum(b),glo:(a,b)=>g(a)-g(b),ghi:(a,b)=>g(b)-g(a),pay:(a,b)=>ratio(b)-ratio(a)}[F.sort]||((a,b)=>lotNum(a)-lotNum(b));return list.slice().sort(by);}
+const NOTES={all:'',offer:'Lots you can offer on before the auction: still to come, Auction House does not say "no offers prior", and no dealer signs. Type a figure in the green box and press Submit offer: it is emailed to that lot\'s negotiator at once.',
+noprior:'Auction House says the vendor will not take offers before the auction on these lots.',dealer:'Seller looks like a dealer (bought recently and straight back to auction).',notdealer:'No dealer signs. "Not a dealer" means Auction House names the seller (receivers, executors, a lender). "No signs" means nothing found yet; the legal pack is not opened.'};
+function render(){const base=LOTS.filter(matches);const list=sorted(base.filter(inTab));
+const sold=LOTS.filter(o=>['sold','prior'].includes(state(o))).length,un=LOTS.filter(o=>state(o)==='unsold').length,wd=LOTS.filter(o=>state(o)==='wd').length;
+const pr=LOTS.filter(o=>{const p=lv(o).pack||'';return p&&!/^Not opened/i.test(p);}).length;$('#stats').textContent=`${list.length} of ${LOTS.length} lots shown${list.length<LOTS.length?' (a tab or filter is on)':''} · legal packs read ${pr} of ${LOTS.length} · ${sold} sold · ${wd} withdrawn`;if(META.note)$('#note').textContent=META.note;
+const cnt={all:base.length,offer:base.filter(isTarget).length,noprior:base.filter(noPrior).length,dealer:base.filter(o=>dealer(o).s==='dealer').length,notdealer:base.filter(o=>dealer(o).s!=='dealer').length};
+for(const t of Object.keys(cnt)){$('#n-'+t).textContent=cnt[t];$('#t-'+t).setAttribute('aria-selected',F.tab===t);}
+$('#tabnote').textContent=NOTES[F.tab]||'';$('#tabnote').hidden=!NOTES[F.tab];$('#sort').value=F.sort;
+for(const key of ['lon','res','avail','vac','fh','table'])$('#f-'+key).setAttribute('aria-pressed',F[key]);
+if(F.table){$('#grid').hidden=true;$('#tbl').hidden=false;$('#tbl').innerHTML=`<table><thead><tr><th>Photo</th><th>Lot</th><th>Day</th><th>Address</th><th>Vacant</th><th>Guide</th><th>Pay</th><th>Offers prior</th><th>Dealer</th><th>Result</th></tr></thead><tbody>${list.map(trow).join('')}</tbody></table>`;return;}
+$('#grid').hidden=false;$('#tbl').hidden=true;const keep={};document.querySelectorAll('[data-offer],[data-ask]').forEach(i=>{if(i.value)keep[i.id]=i.value});const act=document.activeElement&&document.activeElement.id;
+let h='',day='';for(const o of list){if(F.sort==='lot'&&o.day&&o.day!==day){day=o.day;h+=`<div class="daydiv">${day==='Wed 25'?'Day 1 · Wednesday 25 November (lots 101+)':'Day 2 · Thursday 26 November (lots 201+)'}</div>`;}h+=card(o);}
+$('#grid').innerHTML=h||'<div class="empty">No lots match these filters.</div>';for(const [i,v] of Object.entries(keep)){const el=document.getElementById(i);if(el)el.value=v;}if(act){const el=document.getElementById(act);if(el)el.focus();}}
+let rT;function rerender(){clearTimeout(rT);rT=setTimeout(render,150);}
+const save=()=>{try{localStorage.setItem('ahn1t',JSON.stringify({...F,q:''}))}catch(e){}};
+for(const key of ['lon','res','avail','vac','fh','table'])$('#f-'+key).addEventListener('click',()=>{F[key]=!F[key];if(key==='d1'&&F.d1)F.d2=false;if(key==='d2'&&F.d2)F.d1=false;save();render();});
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{F.tab=b.dataset.tab;save();render();window.scrollTo(0,0);}));
+$('#sort').addEventListener('change',e=>{F.sort=e.target.value;save();render();});
+$('#q').addEventListener('input',e=>{F.q=e.target.value.trim();rerender();});render();
+let db=null;(async()=>{try{db=await claude.use('db');}catch(e){}if(!db)return;
+db.collection('live').onSnapshot(s=>{s.docs.forEach(d=>{LIVE[d.id]=d.data()});rerender();},()=>{});
+db.collection('chat').onSnapshot(s=>{s.docs.forEach(d=>{CHAT[d.id]=(d.data().msgs||[])});rerender();},()=>{});
+db.collection('photos').onSnapshot(s=>{s.docs.forEach(d=>{const x=d.data();if(x&&typeof x.src==='string'&&x.src.startsWith('data:image/'))PHOTOS[d.id]=x.src;});rerender();},()=>{});
+db.collection('gallery').onSnapshot(s=>{const g={};s.docs.forEach(d=>{const x=d.data();if(x&&typeof x.src==='string'&&x.src.startsWith('data:image/')&&x.lot)(g[x.lot]=g[x.lot]||[]).push(x);});Object.keys(GAL).forEach(k=>delete GAL[k]);Object.assign(GAL,g);rerender();},()=>{});
+db.collection('offers').onSnapshot(s=>{const o={};s.docs.forEach(d=>{const x=d.data();(o[x.lot]=o[x.lot]||[]).push(x)});Object.keys(OFFERS).forEach(k=>delete OFFERS[k]);Object.assign(OFFERS,o);rerender();},()=>{});
+db.doc('meta/desk').onSnapshot(d=>{try{DESK=d.exists?JSON.parse(d.data().json||'{}'):{};}catch(e){DESK={};}rerender();},()=>{});
+db.doc('meta/sale').onSnapshot(d=>{META=d.exists?d.data():{};rerender();},()=>{});})();
+/* Photo loader: Auction House' own site (opened by Claude on ClaudeS) posts small copies of each front photo here, and they are saved in the page's database. */
+window.addEventListener('message',async e=>{if(!/^https:\/\/((www\.)?auctionhouselondon\.co\.uk|ahlondon\.eigonlineauctions\.com|claude\.ai)$/.test(e.origin))return;const d=e.data;if(d&&d.type==='purge'&&Array.isArray(d.ids)&&db){let n=0,err='';for(const x of d.ids){try{await db.collection('research').doc(String(x)).delete();n++;}catch(er){err=String(er&&er.message||er);}}try{e.source&&e.source.postMessage({type:'purgeAck',n,err},e.origin);}catch(er){}return;}if(d&&d.type==='researchData'&&typeof d.json==='string'&&db){let n=0;const J=d.json;for(let i=0;i*200000<J.length;i++){try{await db.collection('research').doc(String(d.tag||'r').replace(/[^A-Za-z0-9_-]/g,'')+'-'+String(i).padStart(3,'0')).set({part:J.slice(i*200000,(i+1)*200000),at:new Date().toISOString()});n++;}catch(err){}}try{e.source&&e.source.postMessage({type:'researchAck',saved:n},e.origin);}catch(err){}return;}if(d&&d.type==='lotData'&&Array.isArray(d.items)&&db){let n=0;for(let i=0;i<d.items.length;i+=20){try{await db.collection('raw').doc('c'+String(i/20).padStart(3,'0')).set({items:JSON.stringify(d.items.slice(i,i+20)),at:new Date().toISOString()});n++;}catch(err){}}try{e.source&&e.source.postMessage({type:'lotDataAck',saved:n},e.origin);}catch(err){}const st=document.getElementById('stats');if(st)st.textContent='Lot data received: '+d.items.length+' lots saved in '+n+' parts.';return;}if(!d||d.type!=='lotPhotos'||!Array.isArray(d.items))return;
+let n=0;const ids=new Set(LOTS.map(id));for(const it of d.items){if(!it||!ids.has(it.id)||typeof it.src!=='string'||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(it.src)||it.src.length>200000)continue;
+if(it.kind==='photo'||it.kind==='plan'){const nn=Number(it.n)||0;const rec={lot:it.id,kind:it.kind,n:nn,src:it.src,at:new Date().toISOString()};const arr=(GAL[it.id]=(GAL[it.id]||[]).filter(x=>!(x.kind===it.kind&&x.n===nn)));arr.push(rec);if(db){try{await db.collection('gallery').doc(it.id+'~'+it.kind+nn).set(rec);n++;}catch(err){}}continue;}
+PHOTOS[it.id]=it.src;if(db){try{await db.collection('photos').doc(it.id).set({src:it.src,at:new Date().toISOString()});n++;}catch(err){}}}
+rerender();try{e.source&&e.source.postMessage({type:'lotPhotosAck',saved:n,db:!!db},e.origin);}catch(err){}});
+function parseAmt(v){v=String(v).toLowerCase().replace(/[£,\s]/g,'');const m=v.match(/^(\d+(?:\.\d+)?)(k|m)?$/);if(!m)return null;let n=parseFloat(m[1]);if(m[2]==='k')n*=1e3;if(m[2]==='m')n*=1e6;if(!m[2]&&n<5000)n*=1e3;return Math.round(n);}
+const sending=new Set();
+async function sendOffer(lid,raw){const o=LOTS.find(x=>id(x)===lid);const st=document.getElementById('offst-'+lid);const amt=parseAmt(raw);
+if(!amt){st.insertAdjacentHTML('afterbegin','<div class="status err">Type a figure, e.g. 250000 or 250k</div>');return;}
+if(sending.has(lid+amt)||(OFFERS[lid]||[]).some(x=>x.amount===amt&&x.outcome==='sent')){st.insertAdjacentHTML('afterbegin',`<div class="status err">${gbp(amt)} already sent on this lot</div>`);return;}
+sending.add(lid+amt);st.insertAdjacentHTML('afterbegin',`<div class="status" id="sending-${lid}">Sending ${gbp(amt)} to ${esc(o.nn)}…</div>`);
+const first=(o.nn||'').split(' ')[0]||'Hi';const s=state(o);
+const line=s==='unsold'?`I'd like to offer ${gbp(amt)} for this unsold lot.`:`I'd like to offer ${gbp(amt)} for this lot prior to auction.`;
+const body=`${first},\n\nRE: ${o.url} ${SALE}, lot ${o.l}.\n\n${line} Please let me know if we can proceed.\n\nMany thanks,\nDanny`;
+let outcome='not_sent',err='';try{const mcp=await claude.use('mcp');if(!mcp)throw {message:'Email is not available in this view. Open the page on claude.ai in Chrome.'};
+const d=await mcp.callTool('Outlook Graph','outlook_create_draft',{to:[o.ne],subject:o.a,body_text:body});const p=d.payload||{};const did=(p.draft&&p.draft.draft_id)||p.draft_id;if(!did)throw {message:'The draft was not created'};
+const r=await mcp.callTool('Outlook Graph','outlook_send_draft',{draft_id:did});outcome=(r.payload&&(r.payload.outcome||r.payload.status))||'uncertain';}catch(e){outcome='failed';err=(e&&(e.message||e.code))||'error';}
+sending.delete(lid+amt);const el=document.getElementById('sending-'+lid);if(el)el.remove();const rec={lot:lid,lotNo:o.l,address:o.a,amount:amt,to:o.ne,toName:o.nn,outcome,error:err,prior:s==='tocome',at:new Date().toISOString()};
+if(db){try{await db.collection('offers').doc(lid+'-'+amt+'-'+Date.now()).set(rec);}catch(e){}}else{(OFFERS[lid]=OFFERS[lid]||[]).push(rec);render();}
+if(outcome!=='sent'){const s2=document.getElementById('offst-'+lid);if(s2)s2.insertAdjacentHTML('afterbegin',`<div class="status err">${esc(err||outcome)}</div>`);}}
+async function ask(lid,q){const o=LOTS.find(x=>id(x)===lid);const box=document.getElementById('chat-'+lid);box.insertAdjacentHTML('beforeend',`<div class="q">${esc(q)}</div><div class="a" id="ans-${lid}">Thinking…</div>`);
+const facts={lot:o.l,day:o.day,address:o.a,type:o.t,tenure:o.ten,occupancy:o.vac?'Vacant':o.occ,guide:o.g,result:state(o),rentPA:o.r,leaseYearsLeft:o.lease,lease:o.ln,keyFeatures:o.kf,notes:o.nt,negotiator:o.nn+' '+o.ne,advert:o.url,offersPriorAllowed:!noPrior(o),dealer:dealer(o),ourResearch:lv(o)};
+const prompt=`You answer Danny Moore, a London property trader looking at the ${SALE}. Answer his question about this lot in 1-4 short plain sentences, leading with the answer. Use only the facts below; if a fact is missing, say what is missing and where to check (legal pack, advert). Seller: say "Dealer" only if the facts show a back-to-back seller. Valuing: sold prices only; what to pay = (done-up value - works) x 0.8, then 10-12% under. Never invent comps.\n\nLot facts (JSON): ${JSON.stringify(facts)}\n\nQuestion: ${q}`;
+let a='';try{const sample=await claude.use('sample');if(!sample)throw {message:'Ask Claude is not available in this view.'};const r=await sample(prompt,{modelTier:'quick',cache:false,onText:({text})=>{const el=document.getElementById('ans-'+lid);if(el)el.textContent=text;}});a=r.text;}catch(e){a='Could not answer here: '+((e&&e.message)||e.code||'error');}
+const el=document.getElementById('ans-'+lid);if(el){el.textContent=a;el.removeAttribute('id');}
+if(db){try{await db.collection('chat').doc(lid).set({msgs:[...(CHAT[lid]||[]),{q,a,at:new Date().toISOString()}]});}catch(e){}}else{(CHAT[lid]=CHAT[lid]||[]).push({q,a});}}
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target;if(t.dataset&&t.dataset.offer){e.preventDefault();const v=t.value;t.value='';sendOffer(t.dataset.offer,v);}else if(t.dataset&&t.dataset.ask){e.preventDefault();const v=t.value.trim();if(!v)return;t.value='';ask(t.dataset.ask,v);}});
+$('#ftog').addEventListener('click',()=>{const h=document.querySelector('header');const o=h.classList.toggle('fopen');$('#ftog').setAttribute('aria-expanded',o);});
+let LBL=[],LBI=0;function lbShow(){const x=LBL[LBI];if(!x)return;$('#lbimg').src=x.src;$('#lbimg').alt=x.kind==='plan'?'Title plan':'Photo';$('#lb').hidden=false;}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-gal]');if(!g)return;const o=LOTS.find(x=>id(x)===g.dataset.gal);LBL=o?galList(o):[];LBI=Number(g.dataset.i)||0;lbShow();});
+$('#lbclose').addEventListener('click',()=>{$('#lb').hidden=true;});$('#lbnext').addEventListener('click',()=>{LBI=(LBI+1)%LBL.length;lbShow();});$('#lbprev').addEventListener('click',()=>{LBI=(LBI-1+LBL.length)%LBL.length;lbShow();});
+document.addEventListener('keydown',e=>{if($('#lb').hidden)return;if(e.key==='Escape')$('#lb').hidden=true;if(e.key==='ArrowRight')$('#lbnext').click();if(e.key==='ArrowLeft')$('#lbprev').click();});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-send]');if(!b)return;const lid=b.dataset.send;const i=document.getElementById('off-'+lid);if(!i)return;const v=i.value;i.value='';sendOffer(lid,v);});
+})();
+</script>
+
+
+
+
+</body></html>
