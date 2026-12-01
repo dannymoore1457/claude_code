@@ -1,0 +1,209 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.pic{display:grid;grid-template-columns:2fr 1fr;gap:0;border-radius:8px;overflow:hidden;border:1px solid var(--line);aspect-ratio:3/1.35;background:var(--line)}
+.pic img{width:100%;height:100%;object-fit:cover;display:block;min-width:0}
+.pic .tp{position:relative;background:#fff;border-left:3px solid #fff;min-width:0}.pic .tp img{object-fit:contain;background:#fff}.pic .tp span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.72);color:#fff;font-size:11px;font-weight:700;text-align:center;padding:2px}
+.pic .plan{display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;background:#e5e7eb;color:#555;font-weight:600;font-size:14px;border-left:3px solid #fff}
+.lease{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:4px;font-weight:800;font-size:14px;background:#c62828;color:#fff}
+@media (max-width:520px){.pic{aspect-ratio:3/1.6}}
+</style></head><body>
+<title>McHugh 2 Dec Sale Check</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one summary band, then one card per lot in catalogue order, then sheet fixes and actions */
+:root{--bg:#f6f7f5;--panel:#ffffff;--fg:#1c2421;--muted:#5d6a64;--line:#dde3df;--accent:#1f6b4f;--ok:#1f7a45;--okbg:#e5f3ea;--warn:#a35d00;--warnbg:#fdf1de;--bad:#b3261e;--badbg:#fbe6e4;
+--display:"Space Grotesk",system-ui,sans-serif;--body:"Inter",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121715;--panel:#1a211e;--fg:#e6ece9;--muted:#9aa8a1;--line:#2c3531;--accent:#5fc39a;--ok:#6fd398;--okbg:#17301f;--warn:#f0b35c;--warnbg:#33270f;--bad:#ff8a80;--badbg:#3a1b19;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121715;--panel:#1a211e;--fg:#e6ece9;--muted:#9aa8a1;--line:#2c3531;--accent:#5fc39a;--ok:#6fd398;--okbg:#17301f;--warn:#f0b35c;--warnbg:#33270f;--bad:#ff8a80;--badbg:#3a1b19;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5}
+.wrap{max-width:1000px;margin:0 auto;padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:20px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+h1{font-size:1.7rem}h2{font-size:1.2rem}h3{font-size:1.05rem}
+.sub{color:var(--muted);margin:4px 0 0}
+.summary{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px}
+.summary ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;letter-spacing:.02em;white-space:nowrap}
+.ok{background:var(--okbg);color:var(--ok)}.warn{background:var(--warnbg);color:var(--warn)}.bad{background:var(--badbg);color:var(--bad)}
+.lots{display:grid;gap:16px}
+.lot{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px;min-width:0}
+.lothead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline;justify-content:space-between}
+.lotno{font-family:var(--display);color:var(--accent);font-weight:700;margin-right:6px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 16px;font-size:14px}
+.facts div span{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.facts b{font-variant-numeric:tabular-nums}
+.checks{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:14px}
+.checks li{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:start}
+.src{color:var(--muted);font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.tbl{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+a{color:var(--accent)}
+.note{font-size:13px;color:var(--muted)}
+</style>
+<div class="wrap">
+<header>
+<h1>McHugh 2 Dec Sale Check</h1>
+<p class="sub">Your 6 lots in McHugh &amp; Co online auction, Wed 2 Dec 2026. Checked 23 Nov 22:00 against the live catalogue, the legal packs on McHugh's site, your Sales sheet rows 512–517 and the emails.</p>
+</header>
+
+<section class="summary">
+<h2>Answer first</h2>
+<ul>
+<li><b>Legal packs:</b> all 6 are live on McHugh's site (uploaded 22 Nov). Searches, title, transfer and EPC are in each one.</li>
+<li><b>Specials:</b> fees match your rules on all 6 (2.75% + VAT and 1% + VAT notice fee, Brennan Road £2,995 + £800 as you set). <b>4 problems need fixing:</b> Hedley Court has the wrong postcode, Lawn Road's probate delay has no end date, Broadhope's specials say nothing about it being a flip, and none of the 6 names the selling company.</li>
+<li><b>Guides:</b> every guide McHugh loaded is below your costs. You haven't agreed this in any email I can find.</li>
+<li><b>Offer waiting for you:</b> £300,000 pre-auction offer on 113 Cell Barnes Lane (James, 23 Nov 14:51). Your cost is £347,000 and your reserve is £360,000.</li>
+<li><b>Broadhope Avenue:</b> the AHL 7 Oct buyer has still not answered. Confirm with Zevi that this contract is ended before it sells again on 2 Dec.</li>
+</ul>
+</section>
+
+<p class="note"><b>Plans owed:</b> 25B, 25D, 129A, 130A (title numbers needed from the legal packs to pick the right plot on MapSearch). 50C and 60B done 1 Dec from HM Land Registry MapSearch (reference only). Photos: McHugh catalogue, saved into this page 1 Dec.</p>
+<section class="lots">
+
+<article class="lot">
+<div class="pic"><img src="photos/lot-25B.jpg" alt="Front of 14 Lawn Road, Uxbridge UB8 2TJ"><div class="plan">Title plan to follow</div></div>
+<div class="lothead"><h3><span class="lotno">Lot 25B</span>14 Lawn Road, Uxbridge UB8 2TJ</h3><span class="pill bad">Specials need fix</span></div>
+<div class="facts">
+<div><span>Guide (McHugh)</span><b>£225,000+</b></div>
+<div><span>Your cost / reserve</span><b>£278,000 / £300,000</b></div>
+<div><span>Company</span><b>Danshe Property Ltd</b></div>
+<div><span>Completion</span><b>8 weeks or earlier</b></div>
+</div>
+<ul class="checks">
+<li><span class="pill bad">Fix</span><span>Clause 7 lets the seller delay completion until letters of administration for Heather Evelyn Neal are granted, with <b>no end date</b>. Your instruction on 15 Nov was completion 14 days after the grant. Ask Zevi to add that, plus a long-stop date.</span></li>
+<li><span class="pill warn">Check</span><span>The advert says "Eight Week Completion or Earlier" and says nothing about the probate delay. Buyers will query it.</span></li>
+<li><span class="pill warn">Check</span><span>No letters of administration or probate document in the pack (13 documents).</span></li>
+<li><span class="pill ok">OK</span><span>Sub-sale clauses (seller is contractual purchaser; TR1, SDLT5 and AP1 to be provided). 2.75% + VAT. 1% + VAT notice fee. Tour, floor plan and 59 photos on the advert.</span></li>
+</ul>
+<p class="src">Sources: McHugh lot page; Special Conditions of Sale (pack, 22 Nov 11:42); your email "Re: LOT 25B" 15 Nov 13:43; sheet row 516.</p>
+</article>
+
+<article class="lot">
+<div class="pic"><img src="photos/lot-25D.jpg" alt="Front of 25 Fairfield Avenue, Grays RM16 2LU"><div class="plan">Title plan to follow</div></div>
+<div class="lothead"><h3><span class="lotno">Lot 25D</span>25 Fairfield Avenue, Grays RM16 2LU</h3><span class="pill ok">Specials OK</span></div>
+<div class="facts">
+<div><span>Guide (McHugh)</span><b>£250,000+</b></div>
+<div><span>Your cost / reserve</span><b>£310,500 / £320,000</b></div>
+<div><span>Company</span><b>Axmo Homes Ltd</b></div>
+<div><span>Completion</span><b>8 weeks or earlier</b></div>
+</div>
+<ul class="checks">
+<li><span class="pill ok">OK</span><span>Specials say the seller has completed its purchase, which matches your 16 Nov email ("we complete in Fairfield on Wednesday"). 2.75% + VAT. 1% + VAT notice fee.</span></li>
+<li><span class="pill ok">OK</span><span>Advert: 73 photos (you asked for Griffin's 33), Matterport tour, floor plan, garage and driveway parking mentioned.</span></li>
+<li><span class="pill warn">Check</span><span>Advert calls it a 3-bed chalet bungalow. You asked whether to call it a 4-bed and to mention room to extend. Neither is on the advert.</span></li>
+</ul>
+<p class="src">Sources: McHugh lot page; Special Conditions of Sale; your email "RE: MC - 2/12/2026" 16 Nov 13:46; sheet row 515.</p>
+</article>
+
+<article class="lot">
+<div class="pic"><img src="photos/lot-50C.jpg" alt="Front of 113 Cell Barnes Lane, St Albans AL1 5PU"><div class="tp"><img src="plans/lot-50C.jpg" alt="Title plan lot 50C"><span>Title plan (HMLR MapSearch, reference only)</span></div></div>
+<div class="lothead"><h3><span class="lotno">Lot 50C</span>113 Cell Barnes Lane, St Albans AL1 5PU</h3><span class="pill warn">Offer waiting</span></div>
+<div class="facts">
+<div><span>Guide (McHugh)</span><b>£260,000+</b></div>
+<div><span>Your cost / reserve</span><b>£347,000 / £360,000</b></div>
+<div><span>Company</span><b>Axmo Homes Ltd</b></div>
+<div><span>Completion</span><b>8 weeks = 27 Jan 2027</b></div>
+</div>
+<ul class="checks">
+<li><span class="pill bad">Decide</span><span>Pre-auction offer £300,000 (James, 23 Nov 14:51). James says he never had your costs. Your answer "Tell me it's going on" (15:40) doesn't give him an instruction.</span></li>
+<li><span class="pill ok">OK</span><span>Specials: completed purchase, 2.75% + VAT, 1% + VAT notice fee, completion date written out. Certified probate is in the pack.</span></li>
+<li><span class="pill warn">Note</span><span>Ivo emailed this pack to James on 22 Nov under the subject "214 Wellington Street, Grimsby". It is now filed under the right lot on McHugh's site.</span></li>
+<li><span class="pill ok">OK</span><span>Advert: tour, floor plan, 61 photos.</span></li>
+</ul>
+<p class="src">Sources: McHugh lot page; Ivo's email 22 Nov 10:34 (specials attached); James's email 23 Nov 14:51 and 15:18; sheet row 517.</p>
+</article>
+
+<article class="lot">
+<div class="pic"><img src="photos/lot-60B.jpg" alt="Front of Flat 12 Hedley Court, 67 Putney Hill SW15 3NS"><div class="tp"><img src="plans/lot-60B.jpg" alt="Title plan lot 60B"><span>Title plan LN211334 (HMLR MapSearch, reference only)</span></div></div>
+<div class="lothead"><h3><span class="lotno">Lot 60B</span>Flat 12 Hedley Court, 67 Putney Hill SW15 3NS <span class="lease">Leasehold · about 32 yrs left · SHORT</span></h3><span class="pill bad">Specials need fix</span></div>
+<div class="facts">
+<div><span>Guide (McHugh)</span><b>£150,000+</b></div>
+<div><span>Your cost / reserve</span><b>£177,500 / £180,000</b></div>
+<div><span>Company</span><b>Danshe Property Ltd (Zevi) — sheet says Axmo Homes</b></div>
+<div><span>Completion</span><b>6 weeks or earlier</b></div>
+</div>
+<ul class="checks">
+<li><span class="pill bad">Fix</span><span>Specials and the draft transfer both say <b>SW26 3NS</b>. The postcode is SW15 3NS.</span></li>
+<li><span class="pill bad">Fix</span><span>Company conflict: Zevi told James "Danshe Property Limited has the legal right to sell". Your sheet says AH (Axmo Homes). One of them is wrong.</span></li>
+<li><span class="pill warn">Check</span><span>Specials say "There are no Arrears". The tenant statement in the pack is a scan I can't read, so I couldn't confirm it (the Wendover mistake). Ground rent and service charge figures aren't stated in the specials.</span></li>
+<li><span class="pill warn">Note</span><span>About 32 years left on the lease. A bidder (Yasmin Griffin) asked about the lease extension, the freeholder and service charges. Zevi answered on 22 Nov that the buyer deals with the extension after completion.</span></li>
+<li><span class="pill ok">OK</span><span>2.75% + VAT, 1% + VAT notice fee, licence to assign at buyer's cost, garage included. Service charge accounts, insurance and RTM papers are in the pack (27 documents).</span></li>
+</ul>
+<p class="src">Sources: Zevi's email 22 Nov 10:07 (pack attached); McHugh lot page; sheet row 512.</p>
+</article>
+
+<article class="lot">
+<div class="pic"><img src="photos/lot-129A.jpg" alt="Front of Land adjacent 24 Broadhope Avenue, Stanford-le-Hope SS17 0SJ"><div class="plan">Title plan to follow</div></div>
+<div class="lothead"><h3><span class="lotno">Lot 129A</span>Land adjacent 24 Broadhope Avenue, Stanford-le-Hope SS17 0SJ</h3><span class="pill bad">Check before sale</span></div>
+<div class="facts">
+<div><span>Guide (McHugh)</span><b>£60,000+</b></div>
+<div><span>Your cost / reserve</span><b>£70,000 / £90,000</b></div>
+<div><span>Company</span><b>Axmo Homes Ltd (sheet)</b></div>
+<div><span>Completion</span><b>6 weeks or earlier</b></div>
+</div>
+<ul class="checks">
+<li><span class="pill bad">Fix</span><span>Your sheet says "flip", but the specials have no clause saying the seller is only the contractual purchaser. If you haven't completed the purchase, Zevi needs to add the sub-sale clauses (as on Lawn Road).</span></li>
+<li><span class="pill bad">Check</span><span>The 7 Oct AHL buyer never answered (Zevi 16 Nov: "assume they don't want it"; Jordan 17 Nov: "still no answer"). Get Zevi to confirm in writing that contract is rescinded before 2 Dec.</span></li>
+<li><span class="pill ok">OK</span><span>Planning fee £14,975 + VAT, as on your sheet. 2.75% + VAT. 1% + VAT notice fee.</span></li>
+<li><span class="pill ok">OK</span><span>Planning drawings online: decision notice, site plan, site layout, elevations, baseline plan and cycle store for 24/01236/FUL (granted 28 Jan 2025) are all in the legal pack.</span></li>
+<li><span class="pill warn">Check</span><span>The plans aren't linked on the advert itself (no floor plan or plans tab), and I found no CGI anywhere. You asked for "all plans + CGI uploaded".</span></li>
+<li><span class="pill warn">Note</span><span>Specials make the buyer deal with the council over a deed of release of covenant after completion, at the buyer's cost.</span></li>
+</ul>
+<p class="src">Sources: Special Conditions of Sale; 24 documents in the pack; Zevi 16 Nov 15:16; Jordan 17 Nov 17:21; sheet row 514.</p>
+</article>
+
+<article class="lot">
+<div class="pic"><img src="photos/lot-130A.jpg" alt="Front of Garage and land rear of 55 Brennan Road, Tilbury RM18 8AL"><div class="plan">Title plan to follow</div></div>
+<div class="lothead"><h3><span class="lotno">Lot 130A</span>Garage and land rear of 55 Brennan Road, Tilbury RM18 8AL</h3><span class="pill ok">Specials OK</span></div>
+<div class="facts">
+<div><span>Guide (McHugh)</span><b>£10,000+</b></div>
+<div><span>Your cost / reserve</span><b>£10,000 / £20,000</b></div>
+<div><span>Company</span><b>Axmo North Ltd (sheet)</b></div>
+<div><span>Completion</span><b>2 weeks or earlier</b></div>
+</div>
+<ul class="checks">
+<li><span class="pill ok">OK</span><span>Exactly as your sheet: plans fee £5,995 + VAT, buyer's fee £2,995 + VAT, notice fee £800 + VAT, 2 weeks.</span></li>
+<li><span class="pill ok">OK</span><span>Planning drawings online: "Proposed Plans (STPP)" and the plan of land being sold are in the pack. The advert says no application has been made.</span></li>
+<li><span class="pill warn">Check</span><span>The advert has no completion period line (the other 5 do).</span></li>
+</ul>
+<p class="src">Sources: Special Conditions of Sale; 12 documents in the pack; McHugh lot page; sheet row 513.</p>
+</article>
+</section>
+
+<section class="tbl">
+<table>
+<thead><tr><th>Sheet row</th><th>Mistake on your sheet</th><th>Should be</th></tr></thead>
+<tbody>
+<tr><td>512–517 col C</td><td>Lot numbers are the old AHL ones (122, 184A, 187a, 34A, 20, 87)</td><td>McHugh: 60B, 130A, 129A, 25D, 25B, 50C</td></tr>
+<tr><td>512 col H</td><td>AH (Axmo Homes)</td><td>Danshe Property Ltd per Zevi 22 Nov, unless Zevi is wrong</td></tr>
+<tr><td>513 col F</td><td>Sale price 20,000 before the sale</td><td>Blank until sold</td></tr>
+<tr><td>513 col I, J</td><td>Bank ref and partner blank</td><td>Bank ref like "Rm18 8al 55 brennan"; partner N/A</td></tr>
+<tr><td>515 col N</td><td>"flip"</td><td>"completed" (you completed 18 Nov; specials say so)</td></tr>
+<tr><td>515 col F</td><td>Your advert notes sit in the sale price column</td><td>Move to col G</td></tr>
+<tr><td>514 col N</td><td>"flip" but specials have no flip clauses</td><td>Confirm which is right</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="summary">
+<h2>Mistakes on my side</h2>
+<ul>
+<li>I never made a page for this sale. My auction prep runs only covered sales you're buying at, not your own lots.</li>
+<li>I asked Ivo on 20 Nov whether the packs had gone. He replied "I don't understand" and I didn't follow up.</li>
+<li>Nobody gave McHugh your costs. James said so today.</li>
+</ul>
+</section>
+
+<section class="summary">
+<h2>What I need from you</h2>
+<ul>
+<li>Cell Barnes Lane: answer to the £300,000 offer.</li>
+<li>Guides: keep McHugh's figures, or set new ones? All 5 house and land guides are under your costs.</li>
+<li>OK to email Zevi (one email, in the existing 2 Dec thread) with the 4 specials fixes and the Broadhope rescission question?</li>
+<li>Hedley Court: which company is selling, Danshe Property Ltd or Axmo Homes?</li>
+</ul>
+<p class="note">Not checked: Hedley tenant statement (scan). Sheet fixes need a Claude-in-Excel prompt; I don't edit your sheet.</p>
+</section>
+</div>
+
+</body></html>
