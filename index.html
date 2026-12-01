@@ -1,0 +1,464 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Dudi Work List</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Layout: site-office ledger. Sticky header with view switch, wide scrolling sheet, slide-in item panel for working row by row. */
+:root{
+  --bg:#f3f4f1; --surface:#ffffff; --surface-2:#eceee9; --ink:#1d2329; --muted:#5d6670; --line:#d6dad3;
+  --accent:#1f4e79; --accent-ink:#ffffff; --marker:#ffd23f; --section:#c0261c;
+  --ok:#1f7a44; --ok-bg:#dff1e5; --warn:#8a5a00; --warn-bg:#fdf0cf; --bad:#b3261e; --bad-bg:#fbe3e1;
+  --wait:#2d5b9a; --wait-bg:#e1ebf8; --grey:#5d6670; --grey-bg:#e7e9e6;
+  --f-ui:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14181c; --surface:#1c2227; --surface-2:#232a30; --ink:#e6e9ec; --muted:#9aa4ad; --line:#323b43;
+  --accent:#7fb2e5; --accent-ink:#0e1419; --marker:#e0b52a; --section:#ff7a6e;
+  --ok:#7fd3a0; --ok-bg:#1c3527; --warn:#f0c674; --warn-bg:#3a3018; --bad:#ff958c; --bad-bg:#3d1f1d;
+  --wait:#9cc2f0; --wait-bg:#1d2d42; --grey:#a9b1b8; --grey-bg:#2a3036; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14181c; --surface:#1c2227; --surface-2:#232a30; --ink:#e6e9ec; --muted:#9aa4ad; --line:#323b43;
+  --accent:#7fb2e5; --accent-ink:#0e1419; --marker:#e0b52a; --section:#ff7a6e;
+  --ok:#7fd3a0; --ok-bg:#1c3527; --warn:#f0c674; --warn-bg:#3a3018; --bad:#ff958c; --bad-bg:#3d1f1d;
+  --wait:#9cc2f0; --wait-bg:#1d2d42; --grey:#a9b1b8; --grey-bg:#2a3036; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.4}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+header.top .wrap{padding-block:12px;display:flex;flex-direction:column;gap:10px}
+.titlerow{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+h1{font-family:var(--f-ui);font-weight:700;font-size:22px;margin:0;letter-spacing:.01em}
+.sub{color:var(--muted);font-size:13px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 14px;font-family:var(--f-ui);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:auto}
+.stats b{color:var(--ink);font-weight:600}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface-2)}
+.seg button{border:0;background:transparent;padding:6px 12px;font-family:var(--f-ui);font-weight:600;font-size:14px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+input[type=search],select{border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:6px 10px;min-width:0}
+input[type=search]{flex:1 1 220px;max-width:360px}
+.chk{display:inline-flex;gap:6px;align-items:center;font-family:var(--f-ui);font-size:14px;color:var(--muted)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;font-family:var(--f-ui);font-size:13px;font-weight:600;color:var(--muted)}
+.pills button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--surface-2)}
+.pills .n{font-weight:400;margin-left:4px;font-variant-numeric:tabular-nums}
+main{padding-block:14px 60px}
+.note{color:var(--muted);font-size:13px;margin:0 0 10px;max-width:90ch}
+.empty{padding:40px 0;color:var(--muted);text-align:center}
+/* sheet */
+.sheet{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:separate;border-spacing:0;font-size:13px;width:max-content;min-width:100%}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
+thead th{position:sticky;top:0;background:var(--surface-2);font-family:var(--f-ui);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);z-index:2;white-space:nowrap}
+th.addr,td.addr{position:sticky;left:0;background:var(--surface);z-index:1;width:300px;min-width:300px;max-width:300px}
+thead th.addr{z-index:3;background:var(--surface-2)}
+td .clip{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+td.addr .clip{-webkit-line-clamp:4;font-weight:500}
+tbody tr.item{cursor:pointer}
+tbody tr.item:hover td{background:var(--surface-2)}
+tbody tr.item.sel td{background:color-mix(in srgb,var(--marker) 22%,var(--surface))}
+tr.sect td{background:var(--bg);color:var(--section);font-family:var(--f-ui);font-weight:700;font-size:15px;padding:10px 8px 6px;border-right:0;position:sticky;left:0}
+tr.sect .cnt{color:var(--muted);font-weight:500;font-size:13px;margin-left:8px}
+tr.sect .add{margin-left:12px;border:1px dashed var(--line);background:transparent;border-radius:4px;font-size:12px;padding:1px 8px;color:var(--muted);font-family:var(--f-ui)}
+.w-s{width:150px;min-width:150px;max-width:150px}.w-m{width:200px;min-width:200px;max-width:200px}.w-l{width:260px;min-width:260px;max-width:260px}.w-xs{width:90px;min-width:90px;max-width:90px}
+.rv{display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--muted);margin-right:6px;vertical-align:1px}
+.rv.done{background:var(--ok);border-color:var(--ok)}.rv.action{background:var(--bad);border-color:var(--bad)}.rv.later{background:var(--marker);border-color:var(--warn)}
+.tag{display:inline-block;font-family:var(--f-ui);font-size:12px;font-weight:600;padding:1px 7px;border-radius:4px;white-space:nowrap;margin:1px 2px 1px 0}
+.t-ok{background:var(--ok-bg);color:var(--ok)}.t-warn{background:var(--warn-bg);color:var(--warn)}.t-bad{background:var(--bad-bg);color:var(--bad)}.t-wait{background:var(--wait-bg);color:var(--wait)}.t-grey{background:var(--grey-bg);color:var(--grey)}
+.note-cell{padding:4px;background:color-mix(in srgb,var(--marker) 10%,var(--surface))}
+.qn{width:100%;border:1px solid transparent;border-radius:4px;background:transparent;padding:4px 6px;resize:vertical;min-height:44px;font-size:13px;line-height:1.35}
+.qn:hover{border-color:var(--line)}.qn:focus{border-color:var(--accent);background:var(--surface)}
+thead th.qn-h{color:var(--ink)}
+.note-cell.people{background:color-mix(in srgb,var(--wait-bg) 70%,var(--surface))}
+.creply{font-size:12.5px;border-left:3px solid var(--accent);padding:2px 0 2px 8px;margin:4px 2px 2px;white-space:pre-line;color:var(--ink)}
+.creply.big{font-size:13.5px;margin:0;padding:6px 10px;background:var(--surface-2);border-radius:0 6px 6px 0}
+.dimlink{display:flex;flex-direction:column;gap:2px}
+/* panel */
+.scrim{position:fixed;inset:0;background:rgb(0 0 0 / .25);z-index:40}
+aside.panel{position:fixed;top:0;right:0;bottom:0;width:min(640px,100%);background:var(--surface);z-index:41;border-left:1px solid var(--line);display:flex;flex-direction:column;box-shadow:-8px 0 24px rgb(0 0 0 / .12)}
+.ph{padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 12px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.ph .eyebrow{font-family:var(--f-ui);color:var(--section);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.ph h2{margin:0;font-family:var(--f-ui);font-size:19px;font-weight:700;text-wrap:balance}
+.ph .nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:5px 12px;font-family:var(--f-ui);font-weight:600;font-size:14px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.pb{overflow-y:auto;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) 16px;display:flex;flex-direction:column;gap:16px}
+.review{display:flex;flex-wrap:wrap;gap:6px}
+.review button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;font-family:var(--f-ui);font-weight:600;font-size:13px;color:var(--muted)}
+.review button[aria-pressed="true"].r-done{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.review button[aria-pressed="true"].r-action{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
+.review button[aria-pressed="true"].r-later{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.review button[aria-pressed="true"].r-none{background:var(--surface-2);color:var(--ink)}
+.fields{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:560px){.fields{grid-template-columns:1fr 1fr}.fields .wide{grid-column:1/-1}}
+.field{display:flex;flex-direction:column;gap:3px;min-width:0}
+.field label{font-family:var(--f-ui);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.field textarea{border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:6px 8px;resize:vertical;min-height:34px;line-height:1.35;field-sizing:content;max-height:240px}
+.field textarea:focus{border-color:var(--accent)}
+.field.mine textarea{background:color-mix(in srgb,var(--marker) 12%,var(--surface));min-height:70px}
+h3{font-family:var(--f-ui);font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin:0;color:var(--muted)}
+.dcard{border:1px solid var(--line);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;background:var(--surface-2)}
+.dcard .hd{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
+.dcard .hd b{font-family:var(--f-ui);font-size:15px}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:3px 10px;font-size:13px}
+.kv dt{color:var(--muted);font-family:var(--f-ui)}
+.kv dd{margin:0;white-space:pre-line;min-width:0;overflow-wrap:anywhere}
+.apps{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none}
+.apps li{font-size:12.5px;padding:4px 8px;border-radius:4px;white-space:pre-line;border-left:3px solid var(--line);background:var(--surface)}
+.apps li.t-ok{border-left-color:var(--ok)}.apps li.t-bad{border-left-color:var(--bad)}.apps li.t-warn{border-left-color:var(--warn)}.apps li.t-wait{border-left-color:var(--wait)}.apps li.t-grey{border-left-color:var(--grey)}
+.apps li{color:var(--ink)}
+.linkbtn{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline;font-size:13px;text-align:left}
+.saved{font-size:12px;color:var(--muted);font-family:var(--f-ui)}
+.mono{font-variant-numeric:tabular-nums}
+.inbox{padding-block:12px 0}
+.inbox-in{background:color-mix(in srgb,var(--marker) 14%,var(--surface));border:1px solid color-mix(in srgb,var(--marker) 55%,var(--line));border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;max-width:1100px}
+.inbox-hd{display:flex;align-items:center;gap:10px}
+.inbox-hd h3{color:var(--ink)}
+.inbox-hd .btn{margin-left:auto;padding:2px 8px}
+.reqform{display:flex;flex-direction:column;gap:6px}
+.reqform textarea{border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:8px 10px;resize:vertical;min-height:52px;width:100%}
+.reqrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.reqs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto}
+.reqs li{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 10px;display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:start}
+.reqs li.done{opacity:.6}
+.reqs li.done .txt{text-decoration:line-through}
+.reqs .txt{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.reqs .meta{grid-column:2;font-size:12px;color:var(--muted);font-family:var(--f-ui)}
+.reqs .reply{grid-column:2;font-size:13px;border-left:3px solid var(--accent);padding-left:8px;white-space:pre-wrap}
+.reqs .del{border:0;background:none;color:var(--muted);font-size:12px;font-family:var(--f-ui)}
+.reqs .linkbtn{font-size:12px}
+@media (prefers-reduced-motion:no-preference){aside.panel{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(24px);opacity:.6}}}
+</style>
+
+<header class="top"><div class="wrap">
+  <div class="titlerow">
+    <h1>Dudi Work List</h1>
+    <span class="sub">YSL / Dudi Finiasz works, linked to Dimensions planning cases</span>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="View">
+      <button id="v-dudi" aria-pressed="true">Dudi work list</button>
+      <button id="v-dims" aria-pressed="false">Dimensions jobs</button>
+    </div>
+    <input type="search" id="q" placeholder="Search address, status, notes…" aria-label="Search">
+    <select id="fReview" aria-label="Review filter">
+      <option value="">All items</option><option value="none">Not reviewed</option><option value="done">Reviewed</option><option value="action">Action needed</option><option value="later">Come back to</option>
+    </select>
+    <label class="chk"><input type="checkbox" id="fLinked"> Has Dimensions case</label>
+  </div>
+  <div class="pills" id="dimTabs" hidden></div>
+</div></header>
+
+<section class="wrap inbox" aria-label="Notes for Claude">
+  <div class="inbox-in">
+    <div class="inbox-hd"><h3>General notes for Claude (not about one property)</h3><span class="sub" id="reqCount"></span><button class="btn ghost" id="reqToggle" aria-expanded="true">Hide</button></div>
+    <div id="reqBody">
+      <form id="reqForm" class="reqform">
+        <textarea id="reqText" rows="2" placeholder="Write a note or tell Claude what you want, e.g. &quot;Move 18 Wellington to works in progress&quot; or &quot;Chase David on 33 Feltham Road retro app&quot;"></textarea>
+        <div class="reqrow"><label class="chk" id="reqAboutWrap" hidden><input type="checkbox" id="reqAbout" checked> About <span id="reqAboutName"></span></label><span style="flex:1"></span><button class="btn primary" type="submit">Add note</button></div>
+      </form>
+      <ul class="reqs" id="reqList"></ul>
+    </div>
+  </div>
+</section>
+
+<main class="wrap" id="main"><div class="empty">Loading the work list…</div></main>
+<div id="panelHost"></div>
+
+<script>
+const HEAD = {A:"address",B:"works status",C:"what I need",D:"loan status",E:"let status",F:"managed by",G:"ready / rentals income pcm",H:"we need to pay",I:"accomidation",J:"company",K:"payment ref",L:"COMPELTION DATE",M:"REGISTRATION",N:"contractor",O:"plan of action",P:"land or title split",Q:"extra notes (cols Q–Y)",Z:"notes (col Z)",AA:"notes (col AA)"};
+const COLS = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","Z","AA"];
+const WIDTH = {A:"addr",B:"w-l",C:"w-m",D:"w-m",E:"w-m",F:"w-s",G:"w-m",H:"w-m",I:"w-l",J:"w-xs",K:"w-s",L:"w-m",M:"w-m",N:"w-s",O:"w-l",P:"w-s",Q:"w-l",Z:"w-l",AA:"w-m"};
+const REVIEW = [["none","Not reviewed"],["done","Reviewed"],["action","Action needed"],["later","Come back to"]];
+
+let db=null, rows=new Map(), dims=[], view="dudi", dimTab=null, openId=null, openKind=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- address matching ---------- */
+const PC=/\b([A-Z]{1,2}\d[A-Z\d]?)\s*(\d[A-Z]{2})\b/i;
+function key(addr){
+  const a=String(addr||"");
+  const m=a.match(PC); const pc=m?(m[1]+" "+m[2]).toUpperCase():"";
+  const n=a.match(/\b(\d+[a-z]?)\b/i); const num=n?n[1].toLowerCase():"";
+  let street=""; if(n){const after=a.slice(n.index+n[0].length).replace(/^[\s,\-]+/,"").match(/^[A-Za-z.']+/); street=after?after[0].toLowerCase().replace(/^st\.?$/,"st"):"";}
+  return {pc,num,street};
+}
+function same(a,b){
+  if(a.pc&&b.pc){ if(a.pc!==b.pc) return false; return !a.num||!b.num||parseInt(a.num)===parseInt(b.num); } // 28a/28b share a case filed under 28
+  return !!(a.num&&a.street&&a.num===b.num&&a.street===b.street);
+}
+function dimRows(){ // flattened dimension rows with address keys
+  const out=[];
+  for(const t of dims){ if(!t.rows) continue;
+    t.rows.forEach((r,i)=>out.push({tab:t.name,tabIdx:t.idx,i,headers:t.headers,cells:r,k:key(r[0])})); }
+  return out;
+}
+let DR=[];
+function linksForRow(d){ const k=key(d.A); return DR.filter(x=>same(k,x.k)); }
+function rowsForDim(x){ return [...rows.values()].filter(d=>same(key(d.A),x.k)); }
+
+/* ---------- status colouring ---------- */
+function tone(s){
+  const lines=String(s||"").toUpperCase().split("\n"); const t=lines.length>1?lines[1]:lines[0]; // applications carry their status on line 2
+  if(/NOT SUBMITTED|OVERDUE/.test(t)) return "t-bad";
+  if(/GRANTED|APPROVED|LAWFUL|SECURED|ALLOWED/.test(t)) return "t-ok";
+  if(/DECISION DUE|AWAITING|SUBMITTED – AWAITING|PENDING|APPEAL RUNNING|ADVICE AWAITED/.test(t)) return "t-warn";
+  if(/WAITING ON/.test(t)) return "t-wait";
+  if(/REFUSED|WITHDRAWN|DROPPED|CLOSED|SOLD|NOTHING LIVE/.test(t)) return "t-grey";
+  if(/NOT SUBMITTED/.test(t)) return "t-bad";
+  return "t-grey";
+}
+function standIdx(h){ return h.findIndex(x=>/where it stands/i.test(x)); }
+
+/* ---------- rendering ---------- */
+function sorted(){ return [...rows.values()].sort((a,b)=>(a.order??0)-(b.order??0)); }
+function matchesFilters(d){
+  const q=$("#q").value.trim().toLowerCase(), fr=$("#fReview").value, fl=$("#fLinked").checked;
+  if(fr && (d.review||"none")!==fr) return false;
+  if(fl && !d._links.length) return false;
+  if(q){ const hay=(COLS.map(c=>d[c]).join(" ")+" "+[d.myNotes,d.toClaude,d.toPeople,d.claudeReply].join(" ")+" "+d.section).toLowerCase(); if(!hay.includes(q)) return false; }
+  return true;
+}
+function renderStats(){
+  const all=[...rows.values()]; const c=k=>all.filter(d=>(d.review||"none")===k).length;
+  const linked=all.filter(d=>d._links&&d._links.length).length;
+  $("#stats").innerHTML=view==="dudi"
+    ?`<span><b>${all.length}</b> items</span><span><b>${c("done")}</b> reviewed</span><span><b>${c("action")}</b> action needed</span><span><b>${c("later")}</b> come back to</span><span><b>${linked}</b> with a Dimensions case</span>`
+    :`<span><b>${DR.length}</b> Dimensions rows across <b>${dims.filter(t=>t.rows).length}</b> tabs</span>`;
+}
+function renderDudi(){
+  const list=sorted(); list.forEach(d=>d._links=linksForRow(d));
+  renderStats();
+  if(!list.length){ $("#main").innerHTML=`<div class="empty">No items yet. The work list loads here once its rows are in the page's store.</div>`; return; }
+  const sections=[]; const bySec=new Map();
+  for(const d of list){ if(!bySec.has(d.section)){bySec.set(d.section,[]);sections.push(d.section);} bySec.get(d.section).push(d); }
+  let html=`<p class="note">Same columns and sections as <i>dudi work list.xlsx</i> (last saved 14/10/2026). Click any row to work through it: edit fields, mark it reviewed and see the matching Dimensions planning case.</p><div class="sheet"><table><thead><tr>`;
+  for(const c of COLS){ html+=`<th class="${WIDTH[c]}">${esc(HEAD[c])}</th>`; if(c==="A") html+=`<th class="w-l qn-h">to Claude</th><th class="w-l qn-h">to people</th>`; }
+  html+=`<th class="w-l">Dimensions</th></tr></thead><tbody>`;
+  let shown=0;
+  for(const s of sections){
+    const items=bySec.get(s).filter(matchesFilters); if(!items.length) continue;
+    html+=`<tr class="sect"><td colspan="${COLS.length+3}">${esc(s)}<span class="cnt">${items.length}</span><button class="add" data-add="${esc(s)}">+ Add item</button></td></tr>`;
+    for(const d of items){ shown++;
+      html+=`<tr class="item${openKind==="dudi"&&openId===d.id?" sel":""}" data-id="${esc(d.id)}">`;
+      for(const c of COLS){
+        if(c==="A") html+=`<td class="addr"><div class="clip"><span class="rv ${d.review||""}" title="${esc((REVIEW.find(r=>r[0]===(d.review||"none"))||[])[1])}"></span>${esc(d.A)}</div></td><td class="w-l note-cell"><textarea class="qn" data-qid="${esc(d.id)}" data-f="toClaude" rows="2" aria-label="Note to Claude" placeholder="Ask Claude…">${esc(d.toClaude)}</textarea>${d.claudeReply?`<div class="creply"><b>Claude:</b> ${esc(d.claudeReply)}</div>`:""}</td><td class="w-l note-cell people"><textarea class="qn" data-qid="${esc(d.id)}" data-f="toPeople" rows="2" aria-label="Note for people" placeholder="Who needs to do what…">${esc(d.toPeople)}</textarea></td>`;
+        else html+=`<td class="${WIDTH[c]}"><div class="clip">${esc(d[c])}</div></td>`;
+      }
+      html+=`<td class="w-l"><div class="dimlink">${d._links.map(x=>{const si=standIdx(x.headers);const st=si>=0?x.cells[si]:x.tab;return `<span><span class="tag ${tone(st)}">${esc(st||"—")}</span> <span class="sub">${esc(x.tab)}</span></span>`}).join("")||'<span class="sub">—</span>'}</div></td></tr>`;
+    }
+  }
+  html+=`</tbody></table></div>`;
+  if(!shown) html=`<div class="empty">Nothing matches these filters.</div>`;
+  $("#main").innerHTML=html;
+}
+function renderDimTabs(){
+  const el=$("#dimTabs"); el.hidden=view!=="dims";
+  el.innerHTML=dims.map(t=>`<button aria-pressed="${t.idx===dimTab}" data-tab="${t.idx}">${esc(t.name)}${t.rows?`<span class="n">${t.rows.length}</span>`:""}</button>`).join("");
+}
+function renderDims(){
+  renderStats(); renderDimTabs();
+  const t=dims.find(x=>x.idx===dimTab)||dims[0]; if(!t){$("#main").innerHTML=`<div class="empty">The Dimensions cases tracker has not loaded yet.</div>`;return;}
+  if(t.raw){
+    $("#main").innerHTML=`<div class="sheet"><table><tbody>${t.raw.map(r=>`<tr>${r.map(c=>`<td class="w-m">${esc(String(c).startsWith("=")?"":c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    return;
+  }
+  const q=$("#q").value.trim().toLowerCase(), fl=$("#fLinked").checked;
+  const appIdx=t.headers.map((h,i)=>/^Application \d+/.test(h)?i:-1).filter(i=>i>=0);
+  const plain=t.headers.map((h,i)=>i).filter(i=>!appIdx.includes(i));
+  const si=standIdx(t.headers);
+  let html=`<p class="note">${esc(t.note||"")} Click a row for the full case and its Dudi item.</p><div class="sheet"><table><thead><tr>`;
+  html+=plain.map(i=>`<th class="${i===0?"addr":"w-m"}">${esc(t.headers[i])}</th>`).join("")+(appIdx.length?`<th class="w-l">Applications</th>`:"")+`<th class="w-m">On Dudi list</th></tr></thead><tbody>`;
+  let shown=0;
+  DR.filter(x=>x.tabIdx===t.idx).forEach(x=>{
+    const linked=rowsForDim(x);
+    if(fl&&!linked.length) return;
+    if(q&&!x.cells.join(" ").toLowerCase().includes(q)) return;
+    shown++;
+    html+=`<tr class="item${openKind==="dim"&&openId===x.tabIdx+":"+x.i?" sel":""}" data-dim="${x.tabIdx}:${x.i}">`;
+    html+=plain.map(i=>{const v=x.cells[i]||"";return i===0?`<td class="addr"><div class="clip">${esc(v)}</div></td>`:i===si?`<td class="w-m"><span class="tag ${tone(v)}">${esc(v)}</span></td>`:`<td class="w-m"><div class="clip">${esc(v)}</div></td>`}).join("");
+    if(appIdx.length){const apps=appIdx.map(i=>x.cells[i]).filter(Boolean);html+=`<td class="w-l">${apps.map(a=>`<span class="tag ${tone(a)}" title="${esc(a)}">${esc(a.split("\n")[0].slice(0,34))}</span>`).join("")}</td>`;}
+    html+=`<td class="w-m">${linked.map(d=>`<div class="clip sub">${esc(d.section)}</div>`).join("")||'<span class="sub">—</span>'}</td></tr>`;
+  });
+  html+=`</tbody></table></div>`;
+  if(!shown) html=`<div class="empty">Nothing matches these filters.</div>`;
+  $("#main").innerHTML=html;
+}
+let pendingRender=false;
+function render(){ if(document.activeElement?.classList?.contains("qn")){ pendingRender=true; return; } pendingRender=false; view==="dudi"?renderDudi():renderDims(); if(openId) renderPanel(true); }
+
+/* ---------- panel ---------- */
+function dimCard(x){
+  const h=x.headers, apps=[], kv=[];
+  h.forEach((name,i)=>{const v=x.cells[i]; if(!v||i===0) return; if(/^Application \d+/.test(name)) apps.push(v); else kv.push([name,v]);});
+  const si=standIdx(h); const st=si>=0?x.cells[si]:"";
+  return `<div class="dcard"><div class="hd"><span class="tag t-grey">${esc(x.tab)}</span>${st?`<span class="tag ${tone(st)}">${esc(st)}</span>`:""}<b>${esc(x.cells[0])}</b></div>
+  <dl class="kv">${kv.filter(([k])=>!/where it stands/i.test(k)).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+  ${apps.length?`<ul class="apps">${apps.map(a=>`<li class="${tone(a)}">${esc(a)}</li>`).join("")}</ul>`:""}</div>`;
+}
+function navList(){
+  if(openKind==="dudi") return sorted().filter(d=>{d._links=d._links||linksForRow(d);return matchesFilters(d)}).map(d=>d.id);
+  const t=dimTab; return DR.filter(x=>x.tabIdx===t).map(x=>x.tabIdx+":"+x.i);
+}
+function renderPanel(soft){
+  const host=$("#panelHost");
+  if(!openId){host.innerHTML="";return;}
+  const list=navList(), pos=list.indexOf(openId);
+  if(openKind==="dudi"){
+    const d=rows.get(openId); if(!d){closePanel();return;}
+    if(soft && host.querySelector("aside")?.dataset.id===openId){ // keep in-progress typing
+      host.querySelectorAll("textarea[data-k]").forEach(ta=>{ if(document.activeElement!==ta && ta.dataset.dirty!=="1") ta.value=d[ta.dataset.k]||""; });
+      host.querySelectorAll(".review button").forEach(b=>b.setAttribute("aria-pressed",String((d.review||"none")===b.dataset.r)));
+      host.querySelector(".saved").textContent=d.updatedAt?"Last change "+new Date(d.updatedAt).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}):"";
+      return;
+    }
+    const links=linksForRow(d);
+    host.innerHTML=`<div class="scrim" data-close></div><aside class="panel" data-id="${esc(d.id)}" aria-label="Item details">
+    <div class="ph"><span class="eyebrow">${esc(d.section)}</span><h2>${esc(d.A||"New item")}</h2>
+      <div class="nav"><button class="btn" data-prev ${pos<=0?"disabled":""}>‹ Prev</button><button class="btn" data-next ${pos<0||pos>=list.length-1?"disabled":""}>Next ›</button>
+      <span class="sub mono">${pos+1} of ${list.length}</span><span style="flex:1"></span><button class="btn ghost" data-close>Close</button></div></div>
+    <div class="pb">
+      <div class="review" role="group" aria-label="Review">${REVIEW.map(([k,l])=>`<button class="r-${k}" data-r="${k}" aria-pressed="${(d.review||"none")===k}">${l}</button>`).join("")}</div>
+      <div class="fields"><div class="field mine"><label for="f-toClaude">To Claude</label><textarea id="f-toClaude" data-k="toClaude" placeholder="What you want Claude to do or find out">${esc(d.toClaude)}</textarea></div>
+      <div class="field mine"><label for="f-toPeople">To people</label><textarea id="f-toPeople" data-k="toPeople" placeholder="Who needs to do what (Dudi, David, agent…)">${esc(d.toPeople)}</textarea></div>
+      ${d.claudeReply?`<div class="field wide"><label>Claude's answer</label><div class="creply big">${esc(d.claudeReply)}</div></div>`:""}${d.myNotes?`<div class="field wide"><label for="f-myNotes">Earlier notes</label><textarea id="f-myNotes" data-k="myNotes">${esc(d.myNotes)}</textarea></div>`:""}</div>
+      <section style="display:flex;flex-direction:column;gap:8px"><h3>Dimensions planning ${links.length?`(${links.length})`:""}</h3>${links.length?links.map(dimCard).join(""):`<p class="sub" style="margin:0">No matching case in the Dimensions tracker for this address.</p>`}</section>
+      <section style="display:flex;flex-direction:column;gap:8px"><h3>Sheet columns</h3><div class="fields">
+      ${COLS.map(c=>`<div class="field${["A","B","I","O","Q","Z"].includes(c)?" wide":""}"><label for="f-${c}">${esc(HEAD[c])}</label><textarea id="f-${c}" data-k="${c}" rows="1">${esc(d[c])}</textarea></div>`).join("")}
+      <div class="field wide"><label for="f-section">Section</label><textarea id="f-section" data-k="section" rows="1">${esc(d.section)}</textarea></div>
+      </div></section>
+      <span class="saved">${d.updatedAt?"Last change "+new Date(d.updatedAt).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}):`From spreadsheet row ${d.row||"—"}`}</span>
+    </div></aside>`;
+  } else {
+    const x=DR.find(r=>r.tabIdx+":"+r.i===openId); if(!x){closePanel();return;}
+    if(soft && host.querySelector("aside")?.dataset.id===openId) return;
+    const linked=rowsForDim(x);
+    host.innerHTML=`<div class="scrim" data-close></div><aside class="panel" data-id="${esc(openId)}" aria-label="Case details">
+    <div class="ph"><span class="eyebrow">Dimensions · ${esc(x.tab)}</span><h2>${esc(x.cells[0])}</h2>
+      <div class="nav"><button class="btn" data-prev ${pos<=0?"disabled":""}>‹ Prev</button><button class="btn" data-next ${pos>=list.length-1?"disabled":""}>Next ›</button>
+      <span class="sub mono">${pos+1} of ${list.length}</span><span style="flex:1"></span><button class="btn ghost" data-close>Close</button></div></div>
+    <div class="pb">${dimCard(x)}
+      <section style="display:flex;flex-direction:column;gap:8px"><h3>On the Dudi work list</h3>
+      ${linked.length?linked.map(d=>`<div class="dcard"><span class="eyebrow sub">${esc(d.section)}</span><button class="linkbtn" data-goto="${esc(d.id)}">${esc(d.A)}</button><dl class="kv"><dt>works status</dt><dd>${esc(d.B)}</dd><dt>plan of action</dt><dd>${esc(d.O)}</dd>${d.myNotes?`<dt>my notes</dt><dd>${esc(d.myNotes)}</dd>`:""}</dl></div>`).join(""):`<p class="sub" style="margin:0">Not on the Dudi work list.</p>`}
+      </section>
+      <section style="display:flex;flex-direction:column;gap:8px"><h3>Also in the tracker</h3>${DR.filter(o=>o!==x&&same(o.k,x.k)).map(dimCard).join("")||'<p class="sub" style="margin:0">No other tabs.</p>'}</section>
+    </div></aside>`;
+  }
+}
+function openItem(kind,id){ openKind=kind; openId=id; renderPanel(false); syncAbout(); document.querySelectorAll("tr.item.sel").forEach(t=>t.classList.remove("sel")); const tr=document.querySelector(kind==="dudi"?`tr[data-id="${CSS.escape(id)}"]`:`tr[data-dim="${CSS.escape(id)}"]`); tr?.classList.add("sel"); }
+function closePanel(){ flushAll(); openId=null; openKind=null; $("#panelHost").innerHTML=""; syncAbout(); document.querySelectorAll("tr.item.sel").forEach(t=>t.classList.remove("sel")); }
+function step(dir){ flushAll(); const l=navList(), p=l.indexOf(openId); const n=l[p+dir]; if(n) { openItem(openKind,n); document.querySelector(openKind==="dudi"?`tr[data-id="${CSS.escape(n)}"]`:`tr[data-dim="${CSS.escape(n)}"]`)?.scrollIntoView({block:"nearest"}); } }
+
+/* ---------- writes ---------- */
+const queue=new Map(); let writing=Promise.resolve();
+function save(id,patch){
+  if(!db) return;
+  patch.updatedAt=Date.now();
+  writing=writing.then(()=>db.doc("dudi/"+id).update(patch)).catch(e=>{ $(".saved")&&($(".saved").textContent="Couldn't save: "+(e?.message||e?.code||"try again")); });
+}
+function flushField(ta){
+  if(ta.dataset.dirty!=="1") return; ta.dataset.dirty="0";
+  const id=ta.closest("aside")?.dataset.id; if(!id||openKind!=="dudi") return;
+  const d=rows.get(id); if(d && (d[ta.dataset.k]||"")===ta.value) return;
+  save(id,{[ta.dataset.k]:ta.value});
+}
+function flushAll(){ document.querySelectorAll("#panelHost textarea[data-k]").forEach(flushField); }
+async function addItem(section){
+  if(!db) return;
+  const list=sorted(); const inSec=list.filter(d=>d.section===section); const last=inSec[inSec.length-1];
+  const next=list[list.indexOf(last)+1]; const order=next?(last.order+next.order)/2:(last?last.order+1:list.length+1);
+  const ref=db.collection("dudi").doc(); const doc={section,order,review:"none",createdAt:Date.now()}; COLS.forEach(c=>doc[c]="");
+  try{ await ref.set(doc); openItem("dudi",ref.id); setTimeout(()=>$("#f-A")?.focus(),50);}catch(e){}
+}
+
+/* ---------- notes for Claude ---------- */
+let reqs=[];
+function fmt(ts){ return ts?new Date(ts).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):""; }
+function renderReqs(){
+  const open=reqs.filter(r=>r.status!=="done").length;
+  $("#reqCount").textContent=reqs.length?`${open} open · ${reqs.length-open} done`:"";
+  $("#reqList").innerHTML=reqs.map(r=>`<li class="${r.status==="done"?"done":""}" data-req="${esc(r.id)}">
+    <input type="checkbox" aria-label="Done" ${r.status==="done"?"checked":""} data-reqdone>
+    <span class="txt">${esc(r.text)}</span><button class="del" data-reqdel title="Delete">Delete</button>
+    <span class="meta">${fmt(r.createdAt)}${r.itemId&&rows.get(r.itemId)?` · <button class="linkbtn" data-goto="${esc(r.itemId)}">${esc((rows.get(r.itemId).A||"").slice(0,60))}</button>`:""}${r.status==="done"?" · done":""}</span>
+    ${r.reply?`<span class="reply"><b>Claude:</b> ${esc(r.reply)}</span>`:""}</li>`).join("")||`<li style="display:block" class="sub">No notes yet. Anything you add here, Claude reads and acts on next time you ask in the chat.</li>`;
+}
+function syncAbout(){
+  const on=openKind==="dudi"&&openId&&rows.get(openId);
+  $("#reqAboutWrap").hidden=!on; if(on) $("#reqAboutName").textContent=(rows.get(openId).A||"this item").slice(0,50);
+}
+$("#reqForm").addEventListener("submit",async e=>{
+  e.preventDefault(); const ta=$("#reqText"); const text=ta.value.trim(); if(!text||!db) return;
+  const doc={text,status:"open",createdAt:Date.now()};
+  if(openKind==="dudi"&&openId&&$("#reqAbout").checked) doc.itemId=openId;
+  try{ await db.collection("requests").add(doc); ta.value=""; }catch(err){ ta.setCustomValidity("Couldn't save the note. Try again."); ta.reportValidity(); setTimeout(()=>ta.setCustomValidity(""),2000); }
+});
+$("#reqText").addEventListener("keydown",e=>{ if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)) $("#reqForm").requestSubmit(); });
+$("#reqToggle").onclick=()=>{ const b=$("#reqBody"); b.hidden=!b.hidden; $("#reqToggle").textContent=b.hidden?"Show":"Hide"; $("#reqToggle").setAttribute("aria-expanded",String(!b.hidden)); try{localStorage.setItem("reqHidden",b.hidden?"1":"")}catch(_){} };
+document.addEventListener("change",e=>{ const c=e.target.closest("[data-reqdone]"); if(c&&db){ const id=c.closest("li").dataset.req; db.doc("requests/"+id).update({status:c.checked?"done":"open",doneAt:c.checked?Date.now():null}).catch(()=>{}); } });
+document.addEventListener("click",e=>{ const d=e.target.closest("[data-reqdel]"); if(d&&db){ const li=d.closest("li"); if(li.dataset.confirm==="1"){ db.doc("requests/"+li.dataset.req).delete().catch(()=>{}); } else { li.dataset.confirm="1"; d.textContent="Click again to delete"; setTimeout(()=>{li.dataset.confirm="";d.textContent="Delete"},3000);} } });
+
+/* ---------- events ---------- */
+document.addEventListener("click",e=>{
+  const t=e.target;
+  if(t.closest("[data-add]")){ e.stopPropagation(); addItem(t.closest("[data-add]").dataset.add); return; }
+  if(t.closest(".note-cell")) return;
+  const tr=t.closest("tr.item"); if(tr){ tr.dataset.id?openItem("dudi",tr.dataset.id):openItem("dim",tr.dataset.dim); return; }
+  if(t.closest("[data-close]")) return closePanel();
+  if(t.closest("[data-prev]")) return step(-1);
+  if(t.closest("[data-next]")) return step(1);
+  const g=t.closest("[data-goto]"); if(g){ setView("dudi"); openItem("dudi",g.dataset.goto); document.querySelector(`tr[data-id="${CSS.escape(g.dataset.goto)}"]`)?.scrollIntoView({block:"center"}); return; }
+  const r=t.closest(".review button"); if(r){ const id=openId; const d=rows.get(id); if(d&&(d.review||"none")!==r.dataset.r){ save(id,{review:r.dataset.r}); r.parentElement.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===r))); } return; }
+  const tb=t.closest("#dimTabs button"); if(tb){ dimTab=+tb.dataset.tab; try{localStorage.setItem("dimTab",dimTab)}catch(_){}; closePanel(); renderDims(); }
+});
+document.addEventListener("input",e=>{ if(e.target.matches("#panelHost textarea[data-k]")) e.target.dataset.dirty="1"; });
+document.addEventListener("input",e=>{ if(e.target.matches("textarea.qn")) e.target.dataset.dirty="1"; });
+document.addEventListener("focusout",e=>{ const q=e.target; if(q.matches?.("textarea.qn")){ if(q.dataset.dirty==="1"){ q.dataset.dirty="0"; const d=rows.get(q.dataset.qid), f=q.dataset.f; if(d&&(d[f]||"")!==q.value) save(q.dataset.qid,{[f]:q.value}); } setTimeout(()=>{ if(pendingRender) render(); },0); } });
+document.addEventListener("focusout",e=>{ if(e.target.matches("#panelHost textarea[data-k]")) flushField(e.target); });
+document.addEventListener("keydown",e=>{
+  if(!openId) return; if(e.key==="Escape") return closePanel();
+  if(e.target.matches("textarea,input,select")) return;
+  if(e.key==="j"||e.key==="ArrowDown") {e.preventDefault();step(1);} if(e.key==="k"||e.key==="ArrowUp") {e.preventDefault();step(-1);}
+});
+let qt; $("#q").addEventListener("input",()=>{clearTimeout(qt);qt=setTimeout(render,150)});
+$("#fReview").addEventListener("change",render); $("#fLinked").addEventListener("change",render);
+function setView(v){ view=v; $("#v-dudi").setAttribute("aria-pressed",v==="dudi"); $("#v-dims").setAttribute("aria-pressed",v==="dims"); $("#fReview").hidden=v!=="dudi"; closePanel(); renderDimTabs(); render(); try{localStorage.setItem("view",v)}catch(_){} }
+$("#v-dudi").onclick=()=>setView("dudi"); $("#v-dims").onclick=()=>setView("dims");
+
+/* ---------- deep link: #r039 opens that row (used by the Deal Cycle Tracker) ---------- */
+let hashDone=false;
+function openFromHash(force){ const id=decodeURIComponent((location.hash||"").slice(1)); if(!id||!rows.has(id)||(hashDone&&!force)) return; hashDone=true;
+  if(view!=="dudi") setView("dudi"); openItem("dudi",id); document.querySelector(`tr[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({block:"center"}); }
+addEventListener("hashchange",()=>openFromHash(true));
+/* ---------- boot ---------- */
+(async()=>{
+  try{ const v=localStorage.getItem("view"); if(v) view=v; const dt=localStorage.getItem("dimTab"); if(dt!==null) dimTab=+dt; }catch(_){}
+  db = await window.claude?.use?.("db").catch(()=>null);
+  if(!db){ $("#main").innerHTML=`<div class="empty">Open this page in Claude to load the work list.</div>`; return; }
+  setView(view);
+  db.collection("dims").onSnapshot(s=>{
+    dims=s.docs.map(d=>d.data()).sort((a,b)=>a.idx-b.idx); DR=dimRows();
+    if(dimTab===null||!dims.some(t=>t.idx===dimTab)) dimTab=(dims.find(t=>t.name==="Live cases")||dims[0]||{}).idx??null;
+    render();
+  },()=>{});
+  try{ if(localStorage.getItem("reqHidden")) $("#reqToggle").click(); }catch(_){}
+  renderReqs();
+  db.collection("requests").onSnapshot(s=>{
+    reqs=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.status==="done")-(b.status==="done")||(b.createdAt||0)-(a.createdAt||0)); renderReqs();
+  },()=>{});
+  db.collection("dudi").onSnapshot(s=>{
+    rows=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}])); render(); renderReqs(); openFromHash();
+  },()=>{ $("#main").innerHTML=`<div class="empty">The work list couldn't load. Reload the page to try again.</div>`; });
+})();
+</script>
+
+</body></html>
