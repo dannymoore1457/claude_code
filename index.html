@@ -1,0 +1,328 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Allsop Residential 18–19 Nov</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{
+  --bg:#f6f4f6; --card:#ffffff; --fg:#1d1a1f; --muted:#615a66; --line:#e3dde6;
+  --accent:#ce0058; --accent-fg:#ffffff;
+  --sold:#2f8f3a; --sold-bg:#e9f6eb; --unsold:#c25c00; --unsold-bg:#fff2e3;
+  --wd:#5d5af9; --prior:#4f4f4f; --red:#c4122f; --chip:#efe9f1;
+  --display:"Space Grotesk",Inter,system-ui,sans-serif; --body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#151217; --card:#1f1b22; --fg:#f2eef4; --muted:#ada4b3; --line:#352f3a; --accent:#ff3d8b; --accent-fg:#1a0610;
+  --sold:#5fd06b; --sold-bg:#16301a; --unsold:#ffab5c; --unsold-bg:#35230f; --wd:#9b99ff; --prior:#b8b8b8; --red:#ff6b80; --chip:#2b2530; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#151217; --card:#1f1b22; --fg:#f2eef4; --muted:#ada4b3; --line:#352f3a; --accent:#ff3d8b; --accent-fg:#1a0610;
+  --sold:#5fd06b; --sold-bg:#16301a; --unsold:#ffab5c; --unsold-bg:#35230f; --wd:#9b99ff; --prior:#b8b8b8; --red:#ff6b80; --chip:#2b2530; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--card)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:2px solid var(--accent);
+  padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.hrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+h1{font-family:var(--display);font-size:1.5rem;margin:0;text-wrap:balance}
+h1 span{color:var(--accent)}
+.stats{color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--chip);color:var(--fg);border-radius:999px;padding:6px 12px;font:600 .9rem var(--body);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.chip:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#q{flex:1 1 200px;min-width:0;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:500 .95rem var(--body)}
+main{padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+.daybar{grid-column:1/-1;font:700 1.15rem var(--display);padding:6px 0;border-bottom:2px solid var(--line);color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.card.sold{background:var(--sold-bg);border-color:var(--sold)}
+.card.unsold{background:var(--unsold-bg);border-color:var(--unsold)}
+.card.wd,.card.prior{opacity:.8}
+.ph{position:relative;aspect-ratio:4/3;max-width:100%;background:var(--line);overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .nophoto{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-weight:600}
+.lottag{position:absolute;left:0;right:0;top:16px;background:rgba(206,0,88,.78);color:#fff;font:600 1rem var(--body);padding:6px 10px}
+.lottag b{font-size:1.25rem}
+.day{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.65);color:#fff;font:700 .8rem var(--body);padding:3px 8px;border-radius:4px}
+.rib{position:absolute;top:22px;right:-46px;width:190px;transform:rotate(45deg);text-align:center;color:#fff;font:800 .82rem/1.15 var(--body);padding:5px 0;letter-spacing:.04em;box-shadow:0 2px 4px rgba(0,0,0,.25)}
+.rib small{display:block;font-size:.95rem;letter-spacing:0}
+.rib.tocome{background:#ce0058}.rib.sold{background:#2f8f3a}.rib.unsold{background:#c25c00}.rib.wd{background:#5d5af9}.rib.prior{background:#4f4f4f}
+.body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.addr{font:800 1.08rem/1.25 var(--body)}
+.typebox{display:inline-block;align-self:flex-start;background:var(--fg);color:var(--bg);font-weight:800;padding:4px 10px;border-radius:4px;font-size:1rem}
+.occ{font-weight:800;margin-left:6px}
+.occ.v{color:var(--sold)}.occ.l{color:var(--unsold)}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:.95rem}
+.facts dt{color:var(--muted);font-weight:600}
+.facts dd{margin:0;font-weight:700;min-width:0;overflow-wrap:anywhere}
+.facts dd.long{font-weight:500}
+.redtxt{color:var(--red)}
+.money{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-variant-numeric:tabular-nums}
+.money div{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:6px 8px;min-width:0}
+.money span{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
+.money b{font-size:1.1rem;overflow-wrap:anywhere}
+.money .pay b{color:var(--accent)}
+.money .rej b{color:var(--red)}
+.soldline{font:800 1.25rem var(--body);color:var(--sold)}
+.box{border:1px dashed var(--line);border-radius:4px;padding:6px 8px;font-size:.9rem;overflow-wrap:anywhere}
+.box h4{margin:0 0 2px;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem;font-weight:600}
+.links a{color:var(--accent)}
+.neg{user-select:all}
+.act{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:8px}
+.act label{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
+.act input{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:600 1rem var(--body)}
+.status{font-size:.88rem;font-weight:700}
+.status.ok{color:var(--sold)}.status.err{color:var(--red)}
+.chat{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow:auto}
+.chat .q{font-weight:700}
+.chat .a{white-space:pre-wrap;background:var(--bg);border-radius:4px;padding:6px 8px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{position:sticky;top:0;background:var(--card)}
+td img{width:90px;height:68px;object-fit:cover;border-radius:3px}
+.empty{color:var(--muted);font-weight:600;padding:20px 0}
+@media (max-width:420px){.grid{grid-template-columns:1fr}.money{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header>
+  <div class="hrow">
+    <h1><span>Allsop</span> Residential · 18–19 Nov 2026</h1>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="filters" role="toolbar" aria-label="Filters">
+    <button class="chip" id="f-avail" aria-pressed="false">Still for sale</button>
+    <button class="chip" id="f-ldn" aria-pressed="false">London</button>
+    <button class="chip" id="f-vac" aria-pressed="false">Vacant</button>
+    <button class="chip" id="f-fh" aria-pressed="false">Freehold houses</button>
+    <button class="chip" id="f-d1" aria-pressed="false" hidden>Day 1</button>
+    <button class="chip" id="f-d2" aria-pressed="false" hidden>Day 2</button>
+    <input id="q" type="search" placeholder="Lot number, street or postcode" aria-label="Search lots">
+    <button class="chip" id="f-table" aria-pressed="false">Table view</button>
+  </div>
+</header>
+<main>
+  <div id="grid" class="grid" aria-live="polite"></div>
+  <div id="tbl" class="tablewrap" hidden></div>
+</main>
+
+<script src="lots.js"></script>
+<script src="photos.js"></script>
+<script>
+(function(){
+const TITLES={"27":[12039884485,"39884485"],"28":[12039189716,"39189716"],"29":[12034890414,"34890414"],"32":[12036863565,"36863565"],"33":[12046849535,"46849535"],"34":[12035248850,"35248850"],"36":[12049667461,"49667461"],"37":[12021675962,"21675962"],"39":[12054381749,"54381749"],"41":[12052437999,"52437999"],"42":[12050789805,"50789805"],"45":[12035595449,"35595449"],"46":[12050212203,"50212203"],"47":[12044524109,"44524109"],"48":[12038439154,"38439154"],"49":[12036994579,"36994579"],"51":[12054248692,"54248692"],"52":[12031881070,"31881070"],"53":[12036314636,"36314636"],"54":[12037517989,"37517989"],"55":[12044828918,"44828918"],"56":[12030954991,"30954991"],"59":[12037615410,"37615410"],"60":[12037369424,"37369424"],"60.1":[12038733433,"38733433"],"61":[12035733700,"35733700"],"63":[12052702756,"52702756"],"64":[12052702785,"52702785"],"65":[12036750595,"36750595"],"66":[12039236820,"39236820"],"68":[12033438109,"33438109"],"71":[12043890240,"43890240"],"72":[12043890240,"43890240"],"73":[12043890240,"43890240"],"75":[12045357897,"45357897"],"76":[12051477313,"51477313"],"79":[12062777120,"62777120"],"83":[12039724548,"39724548"],"84":[12035534563,"35534563"],"85":[12036750595,"36750595"],"86":[12037347556,"37347556"],"88":[12051904519,"51904519"],"90":[12021672076,"21672076"],"92":[12054364379,"54364379"],"94":[12037365586,"37365586"],"95":[12035201403,"35201403"],"96":[12031387436,"31387436"],"97":[12034661425,"34661425"],"98":[12038295214,"38295214"],"101":[12037261432,"37261432"],"102":[12048345399,"48345399"],"103":[12034992899,"34992899"],"104":[12052919653,"52919653"],"105":[12054169728,"54169728"],"106":[12033854061,"33854061"],"109":[12056320539,"56320539"],"112":[12056419164,"56419164"],"113":[12050227405,"50227405"],"114":[12052839584,"52839584"],"115":[12029354758,"29354758"],"116":[12061054659,"61054659"],"117":[12041920828,"41920828"],"118":[12048394725,"48394725"],"119":[12045771993,"45771993"],"120.1":[12055241983,"55241983"],"121":[12040769983,"40769983"],"122":[12034372743,"34372743"],"123":[12049642049,"49642049"],"126":[12035208993,"35208993"],"129":[12049773505,"49773505"],"131":[12015018364,"15018364"],"132":[12053307856,"53307856"],"134":[12052839360,"52839360"],"135":[12033516333,"33516333"],"136":[12035988116,"35988116"],"139":[12054317605,"54317605"],"142":[12049487292,"49487292"],"143":[12057046040,"57046040"],"145":[12053443200,"53443200"],"146":[12042508285,"42508285"],"147":[12059225691,"59225691"],"148":[12036487628,"36487628"],"150":[12036927836,"36927836"],"151":[12051336005,"51336005"],"153":[12051983513,"51983513"],"154":[12032540910,"32540910"],"155":[12050660275,"50660275"],"156":[12064672829,"64672829"],"157":[12027938619,"27938619"],"159":[12046695968,"46695968"],"160":[12036383420,"36383420"],"161":[12053307610,"53307610"],"163":[12033234337,"33234337"],"164":[12037231862,"37231862"],"165":[12033197357,"33197357"],"167":[12054772186,"54772186"],"168":[12048102755,"48102755"],"170":[12031813837,"31813837"],"172":[12036372651,"36372651"],"173":[12046516270,"46516270"],"174":[12035696523,"35696523"],"175":[12034162373,"34162373"],"176":[12035975073,"35975073"],"179":[12033110847,"33110847"],"181":[12056981762,"56981762"],"182":[12019744569,"19744569"],"185":[12030760820,"30760820"],"186":[12021075158,"21075158"],"191":[12034490729,"34490729"],"192":[12039079659,"39079659"],"193":[12048596954,"48596954"],"195":[12036083845,"36083845"],"196":[12028083031,"28083031"],"197":[12039304710,"39304710"],"198":[12040191051,"40191051"],"199":[12028844367,"28844367"],"200":[12054009163,"54009163"],"200.1":[12026978465,"26978465"],"202":[12023794761,"23794761"],"204":[12025494702,"25494702"],"205":[12025494702,"25494702"],"206":[12051635233,"51635233"],"212":[12022616667,"22616667"],"213":[12026004636,"26004636"],"214":[12051101626,"51101626"],"215":[12028403627,"28403627"],"217":[12035766785,"35766785"],"219":[12030218184,"30218184"],"220":[12021908900,"21908900"],"220.1":[12022666751,"22666751"],"221":[12045047703,"45047703"],"223":[12033980554,"33980554"],"224":[12027383770,"27383770"],"225":[12041060872,"41060872"],"227":[12032126176,"32126176"],"229":[12029519282,"29519282"],"230":[12052224194,"52224194"],"231":[12047119436,"47119436"],"233":[12028850258,"28850258"],"234":[12039123899,"39123899"],"235":[12043334176,"43334176"],"237":[12025614228,"25614228"],"238":[12027139884,"27139884"],"239":[12018845638,"18845638"],"241":[12041776069,"41776069"],"242":[12064737850,"64737850"],"243":[12063465691,"63465691"],"244":[12038613292,"38613292"],"245":[12027222359,"27222359"],"245.1":[12060456508,"60456508"],"246":[12018961963,"18961963"],"247":[12021699056,"21699056"],"248":[12024887322,"24887322"],"250":[12058046581,"58046581"],"252":[12043447413,"43447413"],"255":[12030813481,"30813481"],"255.1":[12026357056,"26357056"],"255.2":[12027398289,"27398289"],"257":[12041251361,"41251361"],"258":[12028660611,"28660611"],"259":[12046246925,"46246925"],"260":[12017114900,"17114900"],"260.1":[12027421724,"27421724"],"261":[12033366032,"33366032"],"263":[12029628462,"29628462"],"264":[12029354758,"29354758"],"265":[12051681330,"51681330"],"265.1":[12018033256,"18033256"],"266":[12018843074,"18843074"],"267":[12041837235,"41837235"],"268":[12021712228,"21712228"],"270":[12061242315,"61242315"],"271":[12023095073,"23095073"],"272":[12019566510,"19566510"],"273":[12039325140,"39325140"],"274":[12028372190,"28372190"],"275":[12028387966,"28387966"],"276":[12040870872,"40870872"],"277":[12039099059,"39099059"],"278.1":[12020292391,"20292391"],"278.2":[12040605777,"40605777"],"279":[12059132087,"59132087"],"280":[12029332832,"29332832"],"281":[12044105317,"44105317"],"282":[12027709364,"27709364"],"283":[12058803268,"58803268"],"284":[12019566510,"19566510"],"285":[12041276364,"41276364"],"286":[12049720369,"49720369"],"288":[12022709931,"22709931"],"289":[12017168394,"17168394"],"290":[12026366977,"26366977"],"291":[12018830914,"18830914"],"292":[12061452760,"61452760"],"293":[12062908731,"62908731"],"294":[12061605370,"61605370"],"295":[12039091814,"39091814"],"296":[12020483863,"20483863"],"297":[12023001165,"23001165"],"298":[12053753924,"53753924"],"299":[12028044137,"28044137"],"300":[12049064626,"49064626"],"301":[12018845638,"18845638"],"302":[12022159499,"22159499"],"303":[12039389496,"39389496"],"305":[12020749329,"20749329"],"307":[12036172971,"36172971"],"307.1":[12022682785,"22682785"],"307.2":[12019432252,"19432252"],"308":[12019238477,"19238477"],"309":[12018006086,"18006086"],"310":[12051635233,"51635233"],"311":[12028953440,"28953440"],"312":[12025491631,"25491631"],"315":[12020538331,"20538331"],"316":[12026893364,"26893364"],"317":[12053907231,"53907231"],"318":[12021971577,"21971577"]};
+const LOTS = (window.LOTS||[]).map(o=>({...o}));
+const PH = window.PHOTOS||{};
+const LIVE = {}; const LEGAL = {}; const CHAT = {}; const OFFERS = {}; let META = {};
+const F = {avail:false,ldn:false,vac:false,fh:false,d1:false,d2:false,table:false,q:''};
+try{const s=JSON.parse(localStorage.getItem('allsopF')||'{}'); Object.assign(F,s); F.q='';}catch(e){}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const gbp=n=>n==null||n===''||isNaN(n)?'':'£'+Math.round(Number(n)).toLocaleString('en-GB');
+const k=n=>{if(n==null||n==='')return '';n=Number(n);return n>=1e6?'£'+(n/1e6).toFixed(2).replace(/\.?0+$/,'')+'m':'£'+Math.round(n/1000)+'k'};
+// figures may be numbers or written notes ("About £280k–£300k: ..."): show the number, or the first £ figure/range in the note
+function fig(v){
+  if(v==null||v==='') return '';
+  if(typeof v==='number'||/^\d+(\.\d+)?$/.test(String(v))) return k(v);
+  const m=String(v).match(/£[\d.,]+\s*[km]?(?:\s*[–-]\s*£[\d.,]+\s*[km]?)?/i);
+  return m?m[0].replace(/\s+/g,''):String(v).slice(0,24);
+}
+const isRej=v=>/REJECT|PASS/.test(String(v||''));
+const id=o=>'lot-'+String(o.l).replace(/[^A-Za-z0-9]/g,'');
+const idOld=o=>'lot-'+String(o.l).replace(/[^A-Za-z0-9.]/g,'');
+const lv=o=>LIVE[id(o)]||LIVE[idOld(o)]||{};
+const lotnum=o=>parseInt(o.l)||0;
+
+function state(o){
+  const L=lv(o);
+  let st=(L.st||o.st||'').toLowerCase();
+  if(st.includes('withdrawn'))return 'wd';
+  if(st.includes('prior'))return 'prior';
+  if(st.includes('unsold')||st.includes('not sold'))return 'unsold';
+  if(st.includes('sold'))return 'sold';
+  return 'tocome';
+}
+function day(o){ const d2=Number(META.day2From); if(!d2) return 0; return lotnum(o)>=d2?2:1; }
+function ribbon(o,s){
+  const L=lv(o); const p=L.sp||o.sp;
+  if(s==='sold') return `<div class="rib sold">SOLD${p?`<small>${esc(fig(p))}</small>`:''}</div>`;
+  if(s==='prior') return `<div class="rib prior">SOLD PRIOR${p?`<small>${esc(fig(p))}</small>`:''}</div>`;
+  if(s==='wd') return `<div class="rib wd">WITHDRAWN</div>`;
+  if(s==='unsold') return `<div class="rib unsold">UNSOLD<small>AVAILABLE</small></div>`;
+  return `<div class="rib tocome">TO COME</div>`;
+}
+function leaseTxt(o){
+  if(o.ten!=='Leasehold' && !(o.lt||'').toLowerCase().includes('lease')) return '';
+  if(o.lease==null) return '<span class="redtxt">Lease: check pack</span>';
+  const cls=o.lease<85?'redtxt':'';
+  return `<span class="${cls}">${o.lease} yrs left</span> <span style="font-weight:500;color:var(--muted)">(${esc(o.ln)})</span>`;
+}
+function rentTxt(o){
+  if(o.vac) return 'Vacant';
+  if(o.r>0) return `Let at ${gbp(o.r)} a year (${gbp(o.r/12)} a month)`;
+  return o.rt?esc(o.rt):'Rent: check pack';
+}
+function area(o){ if(!o.m2) return 'Not given'; return `${o.m2} m² (${Math.round(o.m2*10.7639).toLocaleString('en-GB')} sq ft)`; }
+function seller(o){
+  const L=lv(o);
+  if(L.seller) return esc(L.seller);
+  if(o.s) return esc(o.s);
+  return 'Not stated in the catalogue';
+}
+function titleLink(o){
+  const t=TITLES[String(o.l)];
+  if(!t) return '';
+  return `<a href="https://www.planning.data.gov.uk/entity/${t[0]}" target="_blank" rel="noopener">Title plan (Land Registry outline)</a><span style="color:var(--muted);font-weight:500">INSPIRE ${esc(t[1])}</span>`;
+}
+function matches(o){
+  const s=state(o);
+  if(F.avail && !(s==='tocome'||s==='unsold')) return false;
+  if(F.ldn && !o.ldn) return false;
+  if(F.vac && !o.vac) return false;
+  if(F.fh && !(o.ten==='Freehold' && /house|bungalow|cottage/i.test(o.t))) return false;
+  if(F.d1 && day(o)!==1) return false;
+  if(F.d2 && day(o)!==2) return false;
+  if(F.q){const q=F.q.toLowerCase(); if(!(String(o.l).toLowerCase()===q || o.a.toLowerCase().includes(q) || (o.pc||'').toLowerCase().includes(q))) return false;}
+  return true;
+}
+function card(o){
+  const s=state(o), L=lv(o);
+  const img=PH[o.img]?`<img src="${PH[o.img]}" alt="Front of ${esc(o.a)}" loading="lazy">`:`<div class="nophoto">Photo on Allsop's advert</div>`;
+  const d=day(o);
+  const sp=L.sp||o.sp;
+  const soldLine=(s==='sold'||s==='prior')&&sp?`<div class="soldline">Sold ${esc(fig(sp))}${L.pay?` <span style="font-size:.9rem;color:var(--muted)">· our pay figure ${esc(fig(L.pay))}</span>`:''}</div>`:'';
+  const canOffer=(s==='tocome'||s==='unsold')&&o.ne;
+  const offs=(OFFERS[id(o)]||OFFERS[idOld(o)]||[]).map(x=>`<div class="status ${x.outcome==='sent'?'ok':'err'}">${x.outcome==='sent'?'Sent':'Not sent ('+esc(x.outcome)+')'} ${gbp(x.amount)} to ${esc(x.toName||x.to)}</div>`).join('');
+  const chat=(CHAT[id(o)]||CHAT[idOld(o)]||[]).map(m=>`<div class="q">${esc(m.q)}</div><div class="a">${esc(m.a)}</div>`).join('');
+  const tl=titleLink(o);
+  return `<article class="card ${s}" id="${id(o)}">
+    <div class="ph">${img}<div class="lottag">Residential <b>LOT ${esc(o.l)}</b> - Nov 2026</div>${ribbon(o,s)}${d?`<div class="day">Day ${d}</div>`:''}</div>
+    <div class="body">
+      <div class="addr">${esc(o.a)}</div>
+      <div><span class="typebox">${esc(o.t||o.ten)}</span><span class="occ ${o.vac?'v':'l'}">${o.vac?'Vacant':esc(o.occ||'Let')}</span></div>
+      ${soldLine}
+      <div class="money">
+        <div><span>Allsop guide</span><b>${esc(o.g||'')}</b></div>
+        <div><span>Likely hammer</span><b>${L.hammer?esc(fig(L.hammer)):'—'}</b></div>
+        <div class="pay ${isRej(L.pay)?'rej':''}"><span>What to pay</span><b>${L.pay?esc(fig(L.pay))+(isRej(L.pay)?' ✗':''):'—'}</b></div>
+      </div>
+      <dl class="facts">
+        <dt>Seller</dt><dd>${seller(o)}</dd>
+        ${leaseTxt(o)?`<dt>Lease</dt><dd>${leaseTxt(o)}</dd>`:''}
+        <dt>Rent</dt><dd>${rentTxt(o)}</dd>
+        <dt>Floor area</dt><dd>${area(o)}</dd>
+        ${L.est?`<dt>Done up</dt><dd class="long">${esc(L.est)}</dd>`:''}
+        ${L.pay&&String(L.pay).length>12?`<dt>Pay workings</dt><dd class="long">${esc(L.pay)}</dd>`:''}
+        ${L.hammer&&String(L.hammer).length>14?`<dt>Hammer workings</dt><dd class="long">${esc(L.hammer)}</dd>`:''}
+        ${L.resale?`<dt>Resale as-is</dt><dd class="long">${esc(typeof L.resale==='number'?gbp(L.resale):L.resale)}</dd>`:''}
+        ${L.a4?`<dt>Article 4</dt><dd>${esc(L.a4)}</dd>`:''}
+        ${o.ad&&!/^(SOLD PRIOR|WITHDRAWN)\.?$/i.test(o.ad)?`<dt>Addendum</dt><dd class="redtxt">${esc(o.ad)}</dd>`:''}
+        ${L.flags?`<dt>Red flags</dt><dd class="redtxt">${esc(L.flags)}</dd>`:''}
+        ${(LEGAL['lot-'+o.l]||{}).text?`<dt>Legal pack</dt><dd class="long" style="white-space:pre-line">${esc(LEGAL['lot-'+o.l].text)}</dd>`:''}
+      </dl>
+      <div class="box"><h4>Where else it has been</h4>${L.hist?esc(L.hist):'Not checked yet'}</div>
+      <div class="box"><h4>Comps</h4>${L.comps?esc(L.comps):'Not done yet'}${L.eig&&/^https?:/.test(L.eig)?` · <a href="${esc(L.eig)}" target="_blank" rel="noopener">EIG search</a>`:(L.eig?`<br><b>EIG:</b> ${esc(L.eig)}`:'')}</div>
+      <div class="links"><a href="${esc(o.url)}" target="_blank" rel="noopener">Allsop advert</a>${tl}<span>Negotiator: ${esc(o.nn||'')} <span class="neg">${esc(o.ne||'')}</span></span></div>
+      <div class="act">
+        ${canOffer?`<label for="off-${id(o)}">Offer (press Enter to send to ${esc(o.nn||'the negotiator')})</label>
+        <input id="off-${id(o)}" data-offer="${id(o)}" inputmode="numeric" placeholder="e.g. 250000 or 250k">`:''}
+        <div id="offst-${id(o)}">${offs}</div>
+        <label for="ask-${id(o)}">Ask Claude about this lot</label>
+        <input id="ask-${id(o)}" data-ask="${id(o)}" placeholder="Who's selling it? Is it a dealer? What should I bid?">
+        <div class="chat" id="chat-${id(o)}">${chat}</div>
+      </div>
+    </div></article>`;
+}
+function row(o){
+  const s=state(o), L=lv(o);
+  return `<tr><td>${esc(o.l)}</td><td>${PH[o.img]?`<img src="${PH[o.img]}" alt="">`:''}</td><td><b>${esc(o.a)}</b><br>${esc(o.t)}</td><td>${o.vac?'Vacant':esc(o.occ)}</td><td>${esc(o.g)}</td><td>${L.hammer?esc(fig(L.hammer)):'—'}</td><td>${L.pay?esc(fig(L.pay)):'—'}</td><td>${({sold:'SOLD '+fig(L.sp||o.sp),prior:'SOLD PRIOR',wd:'WITHDRAWN',unsold:'UNSOLD',tocome:'To come'})[s]}</td><td>${o.lease!=null?o.lease+' yrs':''}</td><td>${o.m2?Math.round(o.m2*10.7639)+' sq ft':''}</td></tr>`;
+}
+function render(){
+  const list=LOTS.filter(matches);
+  const all=LOTS.length, sold=LOTS.filter(o=>['sold','prior'].includes(state(o))).length, wd=LOTS.filter(o=>state(o)==='wd').length, un=LOTS.filter(o=>state(o)==='unsold').length;
+  $('#stats').textContent=`${list.length} shown · ${all} lots · ${sold} sold · ${un} unsold · ${wd} withdrawn`;
+  const hasDays=!!Number(META.day2From); $('#f-d1').hidden=!hasDays; $('#f-d2').hidden=!hasDays;
+  for(const key of ['avail','ldn','vac','fh','d1','d2','table']) $('#f-'+key).setAttribute('aria-pressed',F[key]);
+  if(F.table){
+    $('#grid').hidden=true; $('#tbl').hidden=false;
+    $('#tbl').innerHTML=`<table><thead><tr><th>Lot</th><th></th><th>Address</th><th>Vacant</th><th>Guide</th><th>Likely</th><th>Pay</th><th>Result</th><th>Lease</th><th>Size</th></tr></thead><tbody>${list.map(row).join('')}</tbody></table>`;
+    return;
+  }
+  $('#grid').hidden=false; $('#tbl').hidden=true;
+  const keep={}; document.querySelectorAll('[data-offer],[data-ask]').forEach(i=>{if(i.value) keep[i.id]=i.value});
+  const act=document.activeElement&&document.activeElement.id;
+  let html='', lastDay=null;
+  for(const o of list){ const d=day(o); if(d && d!==lastDay){ html+=`<div class="daybar">Day ${d} · ${d===1?'Wednesday 18':'Thursday 19'} November</div>`; lastDay=d; } html+=card(o); }
+  $('#grid').innerHTML=html||'<div class="empty">No lots match these filters.</div>';
+  for(const [i,v] of Object.entries(keep)){const el=document.getElementById(i); if(el) el.value=v;}
+  if(act){const el=document.getElementById(act); if(el) el.focus();}
+}
+let rT; function rerender(){clearTimeout(rT); rT=setTimeout(render,120);}
+const save=()=>{try{localStorage.setItem('allsopF',JSON.stringify({...F,q:''}))}catch(e){}};
+for(const key of ['avail','ldn','vac','fh','d1','d2','table']) $('#f-'+key).addEventListener('click',()=>{F[key]=!F[key]; if(key==='d1'&&F.d1)F.d2=false; if(key==='d2'&&F.d2)F.d1=false; save(); render();});
+$('#q').addEventListener('input',e=>{F.q=e.target.value.trim(); rerender();});
+render();
+
+let db=null;
+(async()=>{
+  try{ db=await claude.use('db'); }catch(e){}
+  if(!db) return;
+  db.collection('live').onSnapshot(s=>{ s.docs.forEach(d=>{LIVE[d.id]=d.data()}); rerender(); }, ()=>{});
+  db.collection('legal').onSnapshot(s=>{ s.docs.forEach(d=>{LEGAL[d.id]=d.data()}); rerender(); }, ()=>{});
+  db.collection('chat').onSnapshot(s=>{ s.docs.forEach(d=>{CHAT[d.id]=(d.data().msgs||[])}); rerender(); }, ()=>{});
+  db.collection('offers').onSnapshot(s=>{ const o={}; s.docs.forEach(d=>{const x=d.data(); (o[x.lot]=o[x.lot]||[]).push(x)}); Object.keys(OFFERS).forEach(k=>delete OFFERS[k]); Object.assign(OFFERS,o); rerender(); }, ()=>{});
+  db.doc('meta/sale').onSnapshot(d=>{ META=d.exists?d.data():{}; rerender(); }, ()=>{});
+})();
+
+function parseAmt(v){ v=String(v).toLowerCase().replace(/[£,\s]/g,''); let m=v.match(/^(\d+(?:\.\d+)?)(k|m)?$/); if(!m) return null; let n=parseFloat(m[1]); if(m[2]==='k') n*=1e3; if(m[2]==='m') n*=1e6; if(!m[2]&&n<5000) n*=1e3; return Math.round(n); }
+
+async function sendOffer(lid, raw){
+  const o=LOTS.find(x=>id(x)===lid); const st=document.getElementById('offst-'+lid);
+  const amt=parseAmt(raw);
+  if(!amt){ st.insertAdjacentHTML('afterbegin','<div class="status err">Type a figure, e.g. 250000 or 250k</div>'); return; }
+  if((OFFERS[lid]||[]).some(x=>x.amount===amt && x.outcome==='sent')){ st.insertAdjacentHTML('afterbegin',`<div class="status err">${gbp(amt)} already sent on this lot</div>`); return; }
+  st.insertAdjacentHTML('afterbegin',`<div class="status" id="sending-${lid}">Sending ${gbp(amt)} to ${esc(o.nn)}…</div>`);
+  const first=(o.nn||'').split(' ')[0]||'Hi';
+  const unsold=state(o)==='unsold';
+  const body=`${first},\n\nRE: ${o.url} Allsop auction 18-19 November 2026, lot ${o.l}.\n\nI'd like to offer ${gbp(amt)} for this ${unsold?'unsold ':''}lot. Please let me know if we can proceed.\n\nMany thanks,\nDanny`;
+  let outcome='not_sent', err='';
+  try{
+    const mcp=await claude.use('mcp'); if(!mcp) throw {code:'unavailable',message:'Email is not available in this view. Open the page on claude.ai in Chrome.'};
+    const d=await mcp.callTool('Outlook Graph','outlook_create_draft',{to:[o.ne],subject:o.a,body_text:body});
+    const p=d.payload||{}; const did=(p.draft&&p.draft.draft_id)||p.draft_id;
+    if(!did) throw {code:'no_draft',message:'The draft was not created'};
+    const r=await mcp.callTool('Outlook Graph','outlook_send_draft',{draft_id:did});
+    outcome=(r.payload&&(r.payload.outcome||r.payload.status))||'uncertain';
+  }catch(e){ outcome='failed'; err=(e&&(e.message||e.code))||'error'; }
+  const el=document.getElementById('sending-'+lid); if(el) el.remove();
+  const rec={lot:lid,lotNo:o.l,address:o.a,amount:amt,to:o.ne,toName:o.nn,outcome,error:err,at:new Date().toISOString()};
+  if(db){ try{ await db.collection('offers').doc(lid+'-'+amt+'-'+Date.now()).set(rec);}catch(e){} }
+  else { (OFFERS[lid]=OFFERS[lid]||[]).push(rec); render(); }
+  if(outcome!=='sent') st.insertAdjacentHTML('afterbegin',`<div class="status err">${esc(err||outcome)}</div>`);
+}
+
+async function ask(lid, q){
+  const o=LOTS.find(x=>id(x)===lid); const box=document.getElementById('chat-'+lid);
+  box.insertAdjacentHTML('beforeend',`<div class="q">${esc(q)}</div><div class="a" id="ans-${lid}">Thinking…</div>`);
+  const L=lv(o);
+  const facts={lot:o.l,address:o.a,type:o.t,tenure:o.ten,occupancy:o.vac?'Vacant':o.occ,guide:o.g,result:state(o),soldPrice:L.sp||o.sp||null,rentPA:o.r,rentText:o.rt,leaseYearsLeft:o.lease,leaseText:o.lt,sellerText:L.seller||o.s||'not stated',floorAreaM2:o.m2,addendum:o.ad,negotiator:o.nn+' '+o.ne,advert:o.url,titlePlan:TITLES[String(o.l)]?('https://www.planning.data.gov.uk/entity/'+TITLES[String(o.l)][0]):null,ourFigures:L};
+  const prompt=`You answer Danny Moore, a London property trader buying at the Allsop residential auction (18-19 Nov 2026). Answer his question about this lot in 1-4 short plain sentences, leading with the answer. Use only the facts below; if a fact is missing, say what is missing and where to check (legal pack, special conditions, Allsop advert). Never guess the building's layout (e.g. "above a shop") unless the facts say so. Seller: say "Dealer" only if the facts show a back-to-back seller; otherwise name the seller or say it isn't stated. Valuing: sold prices only; "what to pay" = done-up minus works minus 6% minus the larger of 15% or £50k. Never invent comps.\n\nLot facts (JSON): ${JSON.stringify(facts)}\n\nQuestion: ${q}`;
+  let a='';
+  try{ const sample=await claude.use('sample'); if(!sample) throw {message:'Ask Claude is not available in this view.'};
+    const r=await sample(prompt,{modelTier:'quick',cache:false,onText:({text})=>{const el=document.getElementById('ans-'+lid); if(el) el.textContent=text;}}); a=r.text;
+  }catch(e){ a='Could not answer here: '+((e&&e.message)||e.code||'error'); }
+  const el=document.getElementById('ans-'+lid); if(el) el.textContent=a;
+  if(db){ try{ const ref=db.collection('chat').doc(lid); const cur=(CHAT[lid]||[]); await ref.set({msgs:[...cur,{q,a,at:new Date().toISOString()}]}); }catch(e){} }
+  else { (CHAT[lid]=CHAT[lid]||[]).push({q,a}); }
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter') return; const t=e.target;
+  if(t.dataset&&t.dataset.offer){ e.preventDefault(); const v=t.value; t.value=''; sendOffer(t.dataset.offer,v); }
+  else if(t.dataset&&t.dataset.ask){ e.preventDefault(); const v=t.value.trim(); if(!v) return; t.value=''; ask(t.dataset.ask,v); }
+});
+})();
+</script>
+
+</body></html>
