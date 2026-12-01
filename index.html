@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auction Calendar</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+<style>
+:root{--bg:#f4f5f3;--card:#fff;--fg:#151816;--muted:#59615c;--line:#d9ddd9;--accent:#1d4ed8;--accentfg:#fff;
+--ready:#15803d;--readybg:#dcfce7;--not:#b91c1c;--notbg:#fee2e2;--none:#57534e;--nonebg:#e7e5e4;--warn:#9a5b00;--warnbg:#fef3c7;
+--font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1211;--card:#181c1a;--fg:#eef1ef;--muted:#a3aca7;--line:#2e3532;--accent:#8fb0ff;--accentfg:#0b1430;
+--ready:#6ee391;--readybg:#123321;--not:#ff8f8f;--notbg:#3a1616;--none:#d6d3d1;--nonebg:#2d2a28;--warn:#f6c560;--warnbg:#36290c;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.45 var(--font)}
+.wrap{max-width:980px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:1.9rem;margin:0;line-height:1.15}
+h2{font-size:1.35rem;margin:28px 0 10px}
+h3{font-size:1.1rem;margin:0}
+.checked{font-size:1.05rem;font-weight:700;margin-top:4px}
+.sub{color:var(--muted);font-size:.95rem;margin-top:2px}
+a{color:var(--accent);font-weight:700;overflow-wrap:anywhere}
+.box,.sale,li,p{overflow-wrap:anywhere}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.badge{display:inline-block;font-weight:800;font-size:.85rem;letter-spacing:.03em;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.b-READY{background:var(--readybg);color:var(--ready)}.b-NOT{background:var(--notbg);color:var(--not)}.b-NO{background:var(--nonebg);color:var(--none)}
+.rlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rlist li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:8px}
+.rlist li:last-child{border-bottom:0;padding-bottom:0}
+.rdate{font-weight:800;min-width:5.5em}
+.rname{font-weight:700;flex:1 1 10em;min-width:0}
+.gapn{color:var(--muted);font-size:.9rem;white-space:nowrap}
+.always{border-left:6px solid var(--warn);background:var(--warnbg)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:3;background:var(--bg);padding:10px 0}
+.chip{font:700 1rem var(--font);padding:9px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accentfg)}
+.chip:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.week{font-size:1.1rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:22px 0 8px;border-bottom:2px solid var(--line);padding-bottom:4px}
+.sales{display:grid;gap:10px}
+.sale{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:6px;min-width:0}
+.sale.side{opacity:.92}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.date{font-size:1.25rem;font-weight:800}
+.auc{font-size:1.25rem;font-weight:800;color:var(--accent)}
+.when{font-size:1rem;font-weight:600}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:1rem}
+.type{font-weight:800;border:2px solid currentColor;border-radius:6px;padding:0 8px}
+.t-room{color:var(--warn)}
+.grp{font-size:.85rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.links{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:1rem}
+details{font-size:.98rem}
+summary{cursor:pointer;font-weight:700;list-style-position:inside}
+details ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
+.empty{color:var(--muted);font-weight:600;padding:12px 0}
+.cmp h3{margin-top:14px}.cmp ul{margin:6px 0 0;padding-left:20px;display:grid;gap:3px;font-size:1rem}
+.muted{color:var(--muted)}
+#loading{font-weight:700;color:var(--muted)}
+@media (max-width:560px){body{font-size:17px}h1{font-size:1.6rem}.date,.auc{font-size:1.15rem}.chip{padding:8px 13px;font-size:.95rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Auction Calendar</h1>
+<div class="checked" id="checked">Last checked: loading…</div>
+<div class="sub" id="window"></div>
+</header>
+
+<h2>Readiness: upcoming main sales</h2>
+<div class="box"><ul class="rlist" id="readiness"><li id="loading">Loading…</li></ul></div>
+
+<h2>Running all the time</h2>
+<div class="box always" id="always"></div>
+
+<div class="filters" role="toolbar" aria-label="Show">
+<button class="chip" data-f="main" aria-pressed="true">Main sales</button>
+<button class="chip" data-f="all" aria-pressed="false">Everything</button>
+<button class="chip" data-f="room" aria-pressed="false">In the room</button>
+<button class="chip" data-f="online" aria-pressed="false">Online only</button>
+<button class="chip" data-f="notready" aria-pressed="false">Not ready</button>
+</div>
+<div id="weeks"></div>
+
+<h2>Later</h2>
+<div class="sales" id="later"></div>
+<p class="muted" id="laterNote"></p>
+
+<h2>Just finished (last 14 days)</h2>
+<div class="sales" id="finished"></div>
+
+<h2>Compared with the existing calendar</h2>
+<div class="box cmp" id="compare"></div>
+</div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const url=u=>/^https:\/\//.test(u||'')?esc(u):'';
+const SALES={},READY={};let META={},CMP={};let filter='main';
+try{const f=localStorage.getItem('aucCalFilter');if(f)filter=f;}catch(e){}
+const DAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const d=s=>{const [y,m,dd]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,dd));};
+const fmt=s=>{const x=d(s);return DAY[x.getUTCDay()]+' '+x.getUTCDate()+' '+MON[x.getUTCMonth()];};
+const fmtRange=o=>o.end&&o.end!==o.start?fmt(o.start)+' – '+fmt(o.end):fmt(o.start);
+const todayISO=()=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());return p;};
+const addDays=(s,n)=>{const x=d(s);x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10);};
+const monday=s=>{const x=d(s);const k=(x.getUTCDay()+6)%7;x.setUTCDate(x.getUTCDate()-k);return x.toISOString().slice(0,10);};
+const isMain=o=>o.grp==='main';
+const badgeOf=o=>(READY[o.id]&&READY[o.id].badge)||(o.page?'NOT READY':'NO PAGE');
+const bcls=b=>b==='READY'?'b-READY':b==='NOT READY'?'b-NOT':'b-NO';
+const gapsOf=o=>(READY[o.id]&&READY[o.id].gaps)||[];
+function pass(o){switch(filter){case 'main':return isMain(o);case 'room':return o.type==='In the room + online';case 'online':return o.type!=='In the room + online';case 'notready':return badgeOf(o)!=='READY';default:return true;}}
+const grpLabel={commercial:'Commercial',national:'Auction House national online',side:'Small timed side sale'};
+function saleCard(o,opts={}){
+ const b=badgeOf(o),r=READY[o.id]||{},gaps=gapsOf(o);
+ const page=o.page||r.page;
+ const pageLink=page?`<a href="${url(page)}" target="_blank" rel="noopener">Lot-by-lot page${r.pageTitle?': '+esc(r.pageTitle):''}</a>`:'<span class="muted">Lot-by-lot page: none yet</span>';
+ const cat=o.catIsDates?`<a href="${url(o.cat)}" target="_blank" rel="noopener">Dates page (no catalogue yet)</a>`:`<a href="${url(o.cat)}" target="_blank" rel="noopener">Catalogue</a>`;
+ let readiness='';
+ if(!opts.finished&&!o.later){readiness=`<details${opts.open?' open':''}><summary><span class="badge ${bcls(b)}">${esc(b)}</span>${b==='NOT READY'?' <span class="gapn">'+gaps.length+' gaps</span>':''}</summary>${gaps.length?'<ul>'+gaps.map(g=>'<li>'+esc(g)+'</li>').join('')+'</ul>':''}${r.note?'<p class="muted">'+esc(r.note)+'</p>':''}</details>`;}
+ const fin=opts.finished?`<div class="links"><a href="${url(o.unsold)}" target="_blank" rel="noopener">Unsold / still available: ${esc(o.unsoldLabel||'auctioneer site')}</a>${page?`<a href="${url(page)}" target="_blank" rel="noopener">Our sale page</a>`:''}</div>`:'';
+ return `<article class="sale${o.grp!=='main'?' side':''}" id="${esc(o.id)}">
+ <div class="top"><span class="date">${esc(fmtRange(o))}</span><span class="auc">${esc(o.name)}</span></div>
+ ${o.when?`<div class="when">${esc(o.when)} <span class="muted">(London time)</span></div>`:''}
+ <div class="meta"><span class="type${o.type==='In the room + online'?' t-room':''}">${esc(o.type)}</span>${o.lots?`<span>Lots: <b>${esc(o.lots)}</b></span>`:(opts.finished?'':'<span class="muted">Lots not shown yet</span>')}${o.grp!=='main'?`<span class="grp">${esc(grpLabel[o.grp]||'')}</span>`:''}</div>
+ ${opts.finished?fin:`<div class="links">${cat}${o.later?'':pageLink}</div>`}
+ ${readiness}
+ </article>`;}
+function render(){
+ const all=Object.values(SALES);if(!all.length)return;
+ const today=todayISO(),horizon=addDays(today,92),cut=addDays(today,-14);
+ $('#checked').textContent='Last checked: '+(META.lastCheckedText||'—');
+ $('#window').textContent='Showing today ('+fmt(today)+') to '+fmt(horizon)+'. Times are London time. Source: each auctioneer\'s own dates page.';
+ const upcoming=all.filter(o=>!o.finished&&(o.end||o.start)>=today).sort((a,b)=>a.start.localeCompare(b.start)||a.name.localeCompare(b.name));
+ const inWin=upcoming.filter(o=>o.start<=horizon),later=upcoming.filter(o=>o.start>horizon);
+ const finished=all.filter(o=>o.finished||((o.end||o.start)<today)).filter(o=>(o.end||o.start)>=cut).sort((a,b)=>b.start.localeCompare(a.start));
+ // readiness summary
+ const rs=inWin.filter(isMain),soon=addDays(today,21);
+ const row=o=>{const b=badgeOf(o),n=gapsOf(o).length;return `<li><span class="rdate">${esc(fmt(o.start))}</span><a class="rname" href="#${esc(o.id)}">${esc(o.name)}</a><span class="badge ${bcls(b)}">${esc(b)}</span>${b==='NOT READY'?`<span class="gapn">${n} gaps</span>`:''}</li>`;};
+ const near=rs.filter(o=>o.start<=soon),far=rs.filter(o=>o.start>soon);
+ $('#readiness').innerHTML=(near.map(row).join('')||'<li class="empty">No main sales in the next 3 weeks.</li>')+(far.length?`<li><details><summary>${far.length} more main sales after ${esc(fmt(soon))}</summary><ul class="rlist" style="margin-top:8px">${far.map(row).join('')}</ul></details></li>`:'');
+ // always
+ const pt=META.pattinson||{};$('#always').innerHTML=`<h3>Pattinson</h3><p style="margin:4px 0">${esc(pt.text||'Daily timed online sales.')}</p><a href="${url(pt.url||'https://www.pattinson.co.uk/auction')}" target="_blank" rel="noopener">Pattinson auction lots</a>`;
+ // filters
+ document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.f===filter));
+ // weeks
+ const list=inWin.filter(pass);let h='',wk='';
+ for(const o of list){const m=monday(o.start);if(m!==wk){wk=m;h+=(h?'</div>':'')+`<div class="week">Week of ${esc(fmt(m))}</div><div class="sales">`;}h+=saleCard(o);}
+ if(h)h+='</div>';$('#weeks').innerHTML=h||'<p class="empty">No sales match this filter.</p>';
+ $('#later').innerHTML=later.filter(pass).map(o=>saleCard({...o,later:true})).join('')||'<p class="empty">None.</p>';
+ $('#laterNote').textContent=META.laterNote||'';
+ $('#finished').innerHTML=finished.map(o=>saleCard(o,{finished:true})).join('')||'<p class="empty">None in the last 14 days.</p>';
+ // compare
+ const L=a=>(a&&a.length)?'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="muted">None.</p>';
+ $('#compare').innerHTML=`<p style="margin:0">${esc(CMP.against||'')}</p><h3>Missing (added)</h3>${L(CMP.missing)}<h3>Different</h3>${L(CMP.different)}<h3>Gone from the auctioneer's site</h3>${L(CMP.gone)}<h3>Not checked</h3>${L(CMP.notchecked)}`;
+}
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{filter=c.dataset.f;try{localStorage.setItem('aucCalFilter',filter);}catch(e){}render();}));
+let rT;const rr=()=>{clearTimeout(rT);rT=setTimeout(render,80);};
+const timer=setTimeout(()=>{if(!Object.keys(SALES).length){$('#loading').textContent='Could not load the calendar data. Open this page on claude.ai while signed in.';}},10000);
+(async()=>{let db=null;try{db=await claude.use('db');}catch(e){}
+ if(!db){clearTimeout(timer);$('#loading').textContent='Could not load the calendar data. Open this page on claude.ai while signed in.';return;}
+ db.collection('sales').onSnapshot(s=>{clearTimeout(timer);Object.keys(SALES).forEach(k=>delete SALES[k]);s.docs.forEach(x=>{SALES[x.id]=x.data();});rr();},()=>{});
+ db.collection('readiness').onSnapshot(s=>{Object.keys(READY).forEach(k=>delete READY[k]);s.docs.forEach(x=>{READY[x.id]=x.data();});rr();},()=>{});
+ db.doc('meta/status').onSnapshot(x=>{META=x.exists?x.data():{};rr();},()=>{});
+ db.doc('meta/compare').onSnapshot(x=>{CMP=x.exists?x.data():{};rr();},()=>{});
+})();
+})();
+</script>
+</body>
+</html>
